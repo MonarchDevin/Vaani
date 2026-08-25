@@ -17,9 +17,9 @@ PROMPT_FILE = BASE_DIR / "voice_to_gesture_mvp_artifacts" / "prompts" / "semanti
 STOP_WORDS = {
     "the", "a", "an", "is", "are", "am", "was", "were", "be", "been", "being",
     "to", "of", "in", "at", "on", "for", "about", "into", "through",
-    "during", "above", "below", "from", "up", "down",
+    "during", "above", "below", "up", "down",
     "out", "off", "over", "under", "again", "further", "once",
-    "will", "shall", "would", "should", "it", "its", "do", "does", "did",
+    "will", "shall", "would", "should", "its", "do", "does", "did",
     "any"  # Conversational filler in questions
 }
 
@@ -80,6 +80,27 @@ LEMMAS = {
     "forgets": "forget", "forgot": "forget", "forgotten": "forget", "forgetting": "forget",
     "feels": "feel", "felt": "feel", "feeling": "feel",
     "tells": "tell", "told": "tell", "telling": "tell",
+    "arrests": "arrest", "arrested": "arrest", "arresting": "arrest",
+    "blocks": "block", "blocked": "block", "blocking": "block",
+    "borrows": "borrow", "borrowed": "borrow", "borrowing": "borrow",
+    "builds": "build", "building": "build",
+    "changes": "change", "changed": "change", "changing": "change",
+    "communicates": "communicate", "communicated": "communicate", "communicating": "communicate",
+    "compares": "compare", "compared": "compare", "comparing": "compare",
+    "decides": "decide", "decided": "decide", "deciding": "decide",
+    "deposits": "deposit", "deposited": "deposit", "depositing": "deposit",
+    "discusses": "discuss", "discussed": "discuss", "discussing": "discuss",
+    "explains": "explain", "explained": "explain", "explaining": "explain",
+    "identifies": "identify", "identified": "identify", "identifying": "identify",
+    "improves": "improve", "improved": "improve", "improving": "improve",
+    "introduces": "introduce", "introduced": "introduce", "introducing": "introduce",
+    "keeps": "keep", "kept": "keep", "keeping": "keep",
+    "notices": "notice", "noticed": "notice", "noticing": "notice",
+    "registers": "register", "registered": "register", "registering": "register",
+    "separates": "separate", "separated": "separate", "separating": "separate",
+    "shows": "show", "showed": "show", "showing": "show", "shown": "show",
+    "smiles": "smile", "smiled": "smile", "smiling": "smile",
+    "talks": "talk", "talked": "talk", "talking": "talk",
     
     # Nouns & Plurals
     "friends": "friend", "books": "book", "days": "day", "weeks": "week", "months": "month",
@@ -89,7 +110,10 @@ LEMMAS = {
     "places": "place", "cities": "city", "houses": "house", "tickets": "ticket", "bags": "bag",
     "fruits": "fruit", "apples": "apple", "medicines": "medicine", "numbers": "number",
     "computers": "computer", "phones": "phone", "mothers": "mother", "fathers": "father",
-    "brothers": "brother", "sisters": "sister", "children": "child", "persons": "person", "people": "person"
+    "brothers": "brother", "sisters": "sister", "children": "child", "persons": "person", "people": "person",
+    "accidents": "accident", "accounts": "account", "ambulances": "ambulance", "applications": "application", "appointments": "appointment",
+    "crimes": "crime", "decisions": "decision", "diseases": "disease", "governments": "government", "groups": "group", "hands": "hand",
+    "models": "model", "motions": "motion", "sentences": "sentence"
 }
 
 class SemanticExtractor:
@@ -182,6 +206,16 @@ class SemanticExtractor:
             ("like to", ["LIKE"]),
             ("don t know", ["NO", "KNOW"]),
             ("cannot do", ["CANNOT", "DO"]),
+            ("blood pressure", ["BLOOD_PRESSURE"]),
+            ("cash book", ["CASHBOOK"]),
+            ("bank account", ["ACCOUNT"]),
+            ("police officer", ["POLICE"]),
+            ("sign up", ["REGISTER"]),
+            ("slow down", ["SLOW"]),
+            ("take loan", ["BORROW"]),
+            ("check bp", ["BLOOD_PRESSURE"]),
+            ("save money", ["DEPOSIT"]),
+            ("make decision", ["DECIDE"]),
             ("sign language", [])
         ]
 

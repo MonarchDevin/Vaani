@@ -1,0 +1,660 @@
+{
+  "schema_version": 1,
+  "total_signs": 60,
+  "signs": [
+    {
+      "sign_id": "D",
+      "display_name": "D",
+      "spoken_phrase": "D",
+      "examples": [
+        "signs/d/examples/D_example_001.json",
+        "signs/d/examples/D_example_002.json",
+        "signs/d/examples/D_example_003.json",
+        "signs/d/examples/D_example_004.json",
+        "signs/d/examples/P_example_001.json",
+        "signs/d/examples/P_example_002.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "L",
+      "display_name": "L",
+      "spoken_phrase": "L",
+      "examples": [
+        "signs/l/examples/L_example_001.json",
+        "signs/l/examples/L_example_002.json",
+        "signs/l/examples/L_example_003.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "THEY",
+      "display_name": "THEY",
+      "spoken_phrase": "THEY",
+      "examples": [
+        "signs/they/examples/THEY_example_001.json",
+        "signs/they/examples/THEY_example_002.json",
+        "signs/they/examples/THEY_example_003.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "NEED",
+      "display_name": "NEED",
+      "spoken_phrase": "NEED",
+      "examples": [
+        "signs/need/examples/NEED_example_001.json",
+        "signs/need/examples/NEED_example_002.json",
+        "signs/need/examples/NEED_example_003.json",
+        "signs/need/examples/NEED_example_004.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "WE",
+      "display_name": "WE",
+      "spoken_phrase": "WE",
+      "examples": [
+        "signs/we/examples/WE_example_001.json",
+        "signs/we/examples/WE_example_002.json",
+        "signs/we/examples/WE_example_003.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "F",
+      "display_name": "F",
+      "spoken_phrase": "F",
+      "examples": [
+        "signs/f/examples/F_example_001.json",
+        "signs/f/examples/F_example_002.json",
+        "signs/f/examples/F_example_003.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "WHEN",
+      "display_name": "WHEN",
+      "spoken_phrase": "WHEN",
+      "examples": [
+        "signs/when/examples/WHEN_example_001.json",
+        "signs/when/examples/WHEN_example_002.json",
+        "signs/when/examples/WHEN_example_003.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "Q",
+      "display_name": "Q",
+      "spoken_phrase": "Q",
+      "examples": [
+        "signs/q/examples/Q_example_001.json",
+        "signs/q/examples/Q_example_002.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "J",
+      "display_name": "J",
+      "spoken_phrase": "J",
+      "examples": [
+        "signs/j/examples/J_example_001.json",
+        "signs/j/examples/J_example_002.json",
+        "signs/j/examples/J_example_003.json",
+        "signs/j/examples/J_example_004.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "WATER",
+      "display_name": "WATER",
+      "spoken_phrase": "WATER",
+      "examples": [
+        "signs/water/examples/WATER_example_001.json",
+        "signs/water/examples/WATER_example_002.json",
+        "signs/water/examples/WATER_example_003.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "HOW",
+      "display_name": "HOW",
+      "spoken_phrase": "HOW",
+      "examples": [
+        "signs/how/examples/HOW_example_001.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "V",
+      "display_name": "V",
+      "spoken_phrase": "V",
+      "examples": [
+        "signs/v/examples/V_example_001.json",
+        "signs/v/examples/V_example_002.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "YES",
+      "display_name": "YES",
+      "spoken_phrase": "YES",
+      "examples": [
+        "signs/yes/examples/YES_example_001.json",
+        "signs/yes/examples/YES_example_002.json",
+        "signs/yes/examples/YES_example_003.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "POLICE",
+      "display_name": "POLICE",
+      "spoken_phrase": "POLICE",
+      "examples": [
+        "signs/police/examples/POLICE_example_001.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "WAIT",
+      "display_name": "WAIT",
+      "spoken_phrase": "WAIT",
+      "examples": [
+        "signs/wait/examples/WAIT_example_001.json",
+        "signs/wait/examples/WAIT_example_002.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "HELP",
+      "display_name": "HELP",
+      "spoken_phrase": "HELP",
+      "examples": [
+        "signs/help/examples/HELP_example_001.json",
+        "signs/help/examples/HELP_example_002.json",
+        "signs/help/examples/HELP_example_003.json",
+        "signs/help/examples/HELP_example_004.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "AGAIN",
+      "display_name": "AGAIN",
+      "spoken_phrase": "AGAIN",
+      "examples": [
+        "signs/again/examples/AGAIN_example_001.json",
+        "signs/again/examples/AGAIN_example_002.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "ACCEDENT",
+      "display_name": "ACCEDENT",
+      "spoken_phrase": "ACCEDENT",
+      "examples": [
+        "signs/accedent/examples/ACCEDENT_example_001.json",
+        "signs/accedent/examples/ACCEDENT_example_002.json",
+        "signs/accedent/examples/ACCEDENT_example_003.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "SORRY",
+      "display_name": "SORRY",
+      "spoken_phrase": "SORRY",
+      "examples": [
+        "signs/sorry/examples/SORRY_example_001.json",
+        "signs/sorry/examples/SORRY_example_002.json",
+        "signs/sorry/examples/SORRY_example_003.json",
+        "signs/sorry/examples/SORRY_example_004.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "WORK",
+      "display_name": "WORK",
+      "spoken_phrase": "WORK",
+      "examples": [
+        "signs/work/examples/WORK_example_001.json",
+        "signs/work/examples/WORK_example_002.json",
+        "signs/work/examples/WORK_example_003.json",
+        "signs/work/examples/WORK_example_004.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "C",
+      "display_name": "C",
+      "spoken_phrase": "C",
+      "examples": [
+        "signs/c/examples/C_example_001.json",
+        "signs/c/examples/C_example_002.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "ALIVE",
+      "display_name": "ALIVE",
+      "spoken_phrase": "ALIVE",
+      "examples": [
+        "signs/alive/examples/ALIVE_example_001.json",
+        "signs/alive/examples/ALIVE_example_002.json",
+        "signs/alive/examples/ALIVE_example_003.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "N",
+      "display_name": "N",
+      "spoken_phrase": "N",
+      "examples": [
+        "signs/n/examples/N_example_001.json",
+        "signs/n/examples/N_example_002.json",
+        "signs/n/examples/N_example_003.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "E",
+      "display_name": "E",
+      "spoken_phrase": "E",
+      "examples": [
+        "signs/e/examples/E_example_001.json",
+        "signs/e/examples/E_example_002.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "P",
+      "display_name": "P",
+      "spoken_phrase": "P",
+      "examples": [
+        "signs/p/examples/P_example_001.json",
+        "signs/p/examples/P_example_002.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "R",
+      "display_name": "R",
+      "spoken_phrase": "R",
+      "examples": [
+        "signs/r/examples/R_example_001.json",
+        "signs/r/examples/R_example_002.json",
+        "signs/r/examples/R_example_003.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "U",
+      "display_name": "U",
+      "spoken_phrase": "U",
+      "examples": [
+        "signs/u/examples/U_example_001.json",
+        "signs/u/examples/U_example_002.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "MORNING",
+      "display_name": "MORNING",
+      "spoken_phrase": "MORNING",
+      "examples": [
+        "signs/morning/examples/MORNING_example_001.json",
+        "signs/morning/examples/MORNING_example_002.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "S",
+      "display_name": "S",
+      "spoken_phrase": "S",
+      "examples": [
+        "signs/s/examples/S_example_001.json",
+        "signs/s/examples/S_example_002.json",
+        "signs/s/examples/S_example_003.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "A",
+      "display_name": "A",
+      "spoken_phrase": "A",
+      "examples": [
+        "signs/a/examples/A_example_001.json",
+        "signs/a/examples/A_example_002.json",
+        "signs/a/examples/A_example_003.json",
+        "signs/a/examples/A_example_004.json",
+        "signs/a/examples/A_example_005.json",
+        "signs/a/examples/A_example_006.json",
+        "signs/a/examples/A_example_007.json",
+        "signs/a/examples/A_example_008.json",
+        "signs/a/examples/A_example_009.json",
+        "signs/a/examples/A_example_010.json",
+        "signs/a/examples/A_example_011.json",
+        "signs/a/examples/A_example_012.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "I",
+      "display_name": "I",
+      "spoken_phrase": "I",
+      "examples": [
+        "signs/i/examples/I_example_001.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "WHERE",
+      "display_name": "WHERE",
+      "spoken_phrase": "WHERE",
+      "examples": [
+        "signs/where/examples/WHERE_example_001.json",
+        "signs/where/examples/WHERE_example_002.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "Y",
+      "display_name": "Y",
+      "spoken_phrase": "Y",
+      "examples": [
+        "signs/y/examples/Y_example_001.json",
+        "signs/y/examples/Y_example_002.json",
+        "signs/y/examples/Y_example_003.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "BANK",
+      "display_name": "BANK",
+      "spoken_phrase": "BANK",
+      "examples": [
+        "signs/bank/examples/BANK_example_001.json",
+        "signs/bank/examples/BANK_example_002.json",
+        "signs/bank/examples/BANK_example_003.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "M",
+      "display_name": "M",
+      "spoken_phrase": "M",
+      "examples": [
+        "signs/m/examples/M_example_001.json",
+        "signs/m/examples/M_example_002.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "COLLEGE",
+      "display_name": "COLLEGE",
+      "spoken_phrase": "COLLEGE",
+      "examples": [
+        "signs/college/examples/COLLEGE_example_001.json",
+        "signs/college/examples/COLLEGE_example_002.json",
+        "signs/college/examples/COLLEGE_example_003.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "NAME",
+      "display_name": "NAME",
+      "spoken_phrase": "NAME",
+      "examples": [
+        "signs/name/examples/NAME_example_001.json",
+        "signs/name/examples/NAME_example_002.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "CALL",
+      "display_name": "CALL",
+      "spoken_phrase": "CALL",
+      "examples": [
+        "signs/call/examples/CALL_example_001.json",
+        "signs/call/examples/CALL_example_002.json",
+        "signs/call/examples/CALL_example_003.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "STOP",
+      "display_name": "STOP",
+      "spoken_phrase": "STOP",
+      "examples": [
+        "signs/stop/examples/STOP_example_001.json",
+        "signs/stop/examples/STOP_example_002.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "THANK_YOU",
+      "display_name": "THANK_YOU",
+      "spoken_phrase": "THANK YOU",
+      "examples": [
+        "signs/thank_you/examples/THANK_YOU_example_001.json",
+        "signs/thank_you/examples/THANK_YOU_example_002.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "NO",
+      "display_name": "NO",
+      "spoken_phrase": "NO",
+      "examples": [
+        "signs/no/examples/NO_example_001.json",
+        "signs/no/examples/NO_example_002.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "AFTERNOON",
+      "display_name": "AFTERNOON",
+      "spoken_phrase": "AFTERNOON",
+      "examples": [
+        "signs/afternoon/examples/AFTERNOON_example_001.json",
+        "signs/afternoon/examples/AFTERNOON_example_002.json",
+        "signs/afternoon/examples/AFTERNOON_example_003.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "WANT",
+      "display_name": "WANT",
+      "spoken_phrase": "WANT",
+      "examples": [
+        "signs/want/examples/WANT_example_001.json",
+        "signs/want/examples/WANT_example_002.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "T",
+      "display_name": "T",
+      "spoken_phrase": "T",
+      "examples": [
+        "signs/t/examples/T_example_001.json",
+        "signs/t/examples/T_example_002.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "HERE",
+      "display_name": "HERE",
+      "spoken_phrase": "HERE",
+      "examples": [
+        "signs/here/examples/HERE_example_001.json",
+        "signs/here/examples/HERE_example_002.json",
+        "signs/here/examples/HERE_example_003.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "B",
+      "display_name": "B",
+      "spoken_phrase": "B",
+      "examples": [
+        "signs/b/examples/B_example_001.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "CLEAN",
+      "display_name": "CLEAN",
+      "spoken_phrase": "CLEAN",
+      "examples": [
+        "signs/clean/examples/CLEAN_example_001.json",
+        "signs/clean/examples/CLEAN_example_002.json",
+        "signs/clean/examples/CLEAN_example_003.json",
+        "signs/clean/examples/CLEAN_example_004.json",
+        "signs/clean/examples/CLEAN_example_005.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "HELLO",
+      "display_name": "HELLO",
+      "spoken_phrase": "HELLO",
+      "examples": [
+        "signs/hello/examples/HELLO_example_001.json",
+        "signs/hello/examples/HELLO_example_002.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "ACCOUNT",
+      "display_name": "ACCOUNT",
+      "spoken_phrase": "ACCOUNT",
+      "examples": [
+        "signs/account/examples/ACCOUNT_example_001.json",
+        "signs/account/examples/ACCOUNT_example_002.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "WELCOME",
+      "display_name": "WELCOME",
+      "spoken_phrase": "WELCOME",
+      "examples": [
+        "signs/welcome/examples/WELCOME_example_001.json",
+        "signs/welcome/examples/WELCOME_example_002.json",
+        "signs/welcome/examples/WELCOME_example_003.json",
+        "signs/welcome/examples/WELCOME_example_004.json",
+        "signs/welcome/examples/WELCOME_example_005.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "X",
+      "display_name": "X",
+      "spoken_phrase": "X",
+      "examples": [
+        "signs/x/examples/X_example_001.json",
+        "signs/x/examples/X_example_002.json",
+        "signs/x/examples/X_example_003.json",
+        "signs/x/examples/signer_user_example_001.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "O",
+      "display_name": "O",
+      "spoken_phrase": "O",
+      "examples": [
+        "signs/o/examples/O_example_001.json",
+        "signs/o/examples/O_example_002.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "K",
+      "display_name": "K",
+      "spoken_phrase": "K",
+      "examples": [
+        "signs/k/examples/K_example_001.json",
+        "signs/k/examples/K_example_002.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "Z",
+      "display_name": "Z",
+      "spoken_phrase": "Z",
+      "examples": [
+        "signs/z/examples/Z_example_001.json",
+        "signs/z/examples/Z_example_002.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "ACCEPT",
+      "display_name": "ACCEPT",
+      "spoken_phrase": "ACCEPT",
+      "examples": [
+        "signs/accept/examples/ACCEPT_example_001.json",
+        "signs/accept/examples/ACCEPT_example_002.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "GOOD",
+      "display_name": "GOOD",
+      "spoken_phrase": "GOOD",
+      "examples": [
+        "signs/good/examples/GOOD_example_001.json",
+        "signs/good/examples/GOOD_example_002.json",
+        "signs/good/examples/GOOD_example_003.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "HOSPITAL",
+      "display_name": "HOSPITAL",
+      "spoken_phrase": "HOSPITAL",
+      "examples": [
+        "signs/hospital/examples/HOSPITAL_example_001.json",
+        "signs/hospital/examples/HOSPITAL_example_002.json",
+        "signs/hospital/examples/HOSPITAL_example_003.json",
+        "signs/hospital/examples/HOSPITAL_example_004.json",
+        "signs/hospital/examples/HOSPITAL_example_005.json",
+        "signs/hospital/examples/HOSPITAL_example_006.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "H",
+      "display_name": "H",
+      "spoken_phrase": "H",
+      "examples": [
+        "signs/h/examples/H_example_001.json",
+        "signs/h/examples/H_example_002.json",
+        "signs/h/examples/H_example_003.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "W",
+      "display_name": "W",
+      "spoken_phrase": "W",
+      "examples": [
+        "signs/w/examples/W_example_001.json",
+        "signs/w/examples/W_example_002.json",
+        "signs/w/examples/W_example_003.json",
+        "signs/w/examples/W_example_004.json"
+      ],
+      "notes": "Custom recorded sign"
+    },
+    {
+      "sign_id": "G",
+      "display_name": "G",
+      "spoken_phrase": "G",
+      "examples": [
+        "signs/g/examples/G_example_001.json",
+        "signs/g/examples/G_example_002.json"
+      ],
+      "notes": "Custom recorded sign"
+    }
+  ]
+}

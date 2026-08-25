@@ -1,0 +1,9 @@
+{
+  "sign_id": "HOSPITAL",
+  "display_name": "HOSPITAL",
+  "language": "ISL",
+  "version": 1,
+  "notes": "Custom recorded sign",
+  "spoken_phrase": "HOSPITAL",
+  "examples": 6
+}

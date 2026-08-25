@@ -1,0 +1,9 @@
+{
+  "sign_id": "EMERGENCY",
+  "display_name": "Emergency",
+  "language": "ISL",
+  "version": 1,
+  "notes": "Rapid alternating shaking hands with urgent motion",
+  "spoken_phrase": "This is an emergency!",
+  "examples": 6
+}

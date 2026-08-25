@@ -50,6 +50,7 @@ js_dir.mkdir(parents=True, exist_ok=True)
 
 app.mount("/css", StaticFiles(directory=str(css_dir)), name="css")
 app.mount("/js", StaticFiles(directory=str(js_dir)), name="js")
+app.mount("/react_components", StaticFiles(directory=str(js_dir / "react_components")), name="react_components")
 app.mount("/static", StaticFiles(directory=str(FRONTEND_DIR)), name="frontend_static")
 
 @app.get("/favicon.ico")

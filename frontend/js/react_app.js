@@ -1,70 +1,93 @@
 const { useState, useEffect, useRef, useContext, createContext } = React;
 
-// ----------------------------------------------------
-// 1. App Context & State
-// ----------------------------------------------------
+// =========================================================================
+// 1. VAANI Global State Management (AppContext)
+// =========================================================================
 const AppContext = createContext();
 
 const AppProvider = ({ children }) => {
-  const [activeScreen, setActiveScreen] = useState('home'); // 'home' | 'translator' | 'sign_to_text'
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  // Navigation: 'voice' | 'clips' | 'scanner' | 'settings'
+  const [activeTab, setActiveTab] = useState('voice');
 
+  // Settings State
   const [useGemini, setUseGemini] = useState(() => {
     try {
-      const saved = localStorage.getItem('isl_use_gemini');
+      const saved = localStorage.getItem('vaani_use_gemini');
       return saved !== null ? JSON.parse(saved) : true;
     } catch(e) { return true; }
   });
 
   const [videoSpeed, setVideoSpeed] = useState(() => {
     try {
-      const saved = localStorage.getItem('isl_video_speed');
+      const saved = localStorage.getItem('vaani_video_speed');
       return saved !== null ? parseFloat(saved) : 1.0;
     } catch(e) { return 1.0; }
   });
 
   const [letterSpeed, setLetterSpeed] = useState(() => {
     try {
-      const saved = localStorage.getItem('isl_letter_speed');
+      const saved = localStorage.getItem('vaani_letter_speed');
       return saved !== null ? parseFloat(saved) : 2.0;
     } catch(e) { return 2.0; }
   });
 
   const [fallbackMode, setFallbackMode] = useState(() => {
-    return localStorage.getItem('isl_fallback_mode') || 'fingerspell';
+    return localStorage.getItem('vaani_fallback_mode') || 'fingerspell';
   });
 
-  const [recordType, setRecordType] = useState('Sentence');
+  const [isLiveMode, setIsLiveMode] = useState(false);
+  const [pauseSensitivity, setPauseSensitivity] = useState(600);
 
-  const [inputText, setInputText] = useState('');
-  const [transcript, setTranscript] = useState('');
+  // Playback & Sequence State
   const [sequence, setSequence] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentSign, setCurrentSign] = useState(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [nmsMarker, setNmsMarker] = useState(null);
+  const [transcript, setTranscript] = useState('');
+  const [liveInterimText, setLiveInterimText] = useState('');
   const [facialExpression, setFacialExpression] = useState(null);
-  const [statusMessage, setStatusMessage] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [statusMessage, setStatusMessage] = useState('Ready');
 
+  // Lexicon State
+  const [allSigns, setAllSigns] = useState([]);
+  const [isExporting, setIsExporting] = useState(false);
+
+  // Persist Settings
   useEffect(() => {
-    try { localStorage.setItem('isl_use_gemini', JSON.stringify(useGemini)); } catch(e) {}
+    try { localStorage.setItem('vaani_use_gemini', JSON.stringify(useGemini)); } catch(e) {}
   }, [useGemini]);
 
   useEffect(() => {
-    try { localStorage.setItem('isl_video_speed', videoSpeed.toString()); } catch(e) {}
+    try { localStorage.setItem('vaani_video_speed', videoSpeed.toString()); } catch(e) {}
   }, [videoSpeed]);
 
   useEffect(() => {
-    try { localStorage.setItem('isl_letter_speed', letterSpeed.toString()); } catch(e) {}
+    try { localStorage.setItem('vaani_letter_speed', letterSpeed.toString()); } catch(e) {}
   }, [letterSpeed]);
 
   useEffect(() => {
-    try { localStorage.setItem('isl_fallback_mode', fallbackMode); } catch(e) {}
+    try { localStorage.setItem('vaani_fallback_mode', fallbackMode); } catch(e) {}
   }, [fallbackMode]);
 
+  // Load Lexicon on mount
+  const loadLexicon = async () => {
+    try {
+      const res = await fetch('/api/lexicon');
+      const data = await res.json();
+      setAllSigns(data || []);
+    } catch (err) {
+      console.warn('Could not load lexicon:', err);
+    }
+  };
+
+  useEffect(() => {
+    loadLexicon();
+  }, []);
+
+  // Translate Text API
   const translateText = async (textToTranslate) => {
-    const text = (textToTranslate || inputText).trim();
+    const text = (textToTranslate || '').trim();
     if (!text) return;
 
     setIsLoading(true);
@@ -88,7 +111,6 @@ const AppProvider = ({ children }) => {
         setCurrentIndex(0);
         setCurrentSign(data.sequence[0]);
         setTranscript(data.transcript || text);
-        setNmsMarker(data.nms_marker);
         setFacialExpression(data.facial_expression);
         setIsPlaying(true);
         setStatusMessage(`Translated ${data.sequence.length} signs.`);
@@ -103,6 +125,7 @@ const AppProvider = ({ children }) => {
     }
   };
 
+  // Translate Voice Audio
   const translateVoice = async (audioBlob) => {
     if (!audioBlob) return;
     setIsLoading(true);
@@ -123,19 +146,52 @@ const AppProvider = ({ children }) => {
         setCurrentIndex(0);
         setCurrentSign(data.sequence[0]);
         setTranscript(data.transcript);
-        setInputText(data.transcript);
-        setNmsMarker(data.nms_marker);
         setFacialExpression(data.facial_expression);
         setIsPlaying(true);
-        setStatusMessage(`Recognized: "${data.transcript}"`);
+        setStatusMessage(`Recognized: "${data.transcript}" (${data.sequence.length} signs)`);
       } else {
-        setStatusMessage(data.reason || 'Could not process audio.');
+        setStatusMessage(data.reason || 'Could not recognize speech.');
       }
     } catch (err) {
       console.error('Voice translation error:', err);
       setStatusMessage(`Error: ${err.message}`);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  // Export Stitched MP4 Video
+  const exportStitchedVideo = async () => {
+    if (!sequence || sequence.length === 0) {
+      alert('Please translate a sentence first before exporting video.');
+      return;
+    }
+
+    setIsExporting(true);
+    const clipUrls = sequence.map(s => s.clip_url);
+
+    try {
+      const res = await fetch('/api/pipeline/export-video', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clip_urls: clipUrls })
+      });
+      const data = await res.json();
+      if (data.success && data.download_url) {
+        const a = document.createElement('a');
+        a.href = data.download_url;
+        a.download = `vaani_isl_export_${Date.now()}.mp4`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setStatusMessage('✓ Stitched video exported successfully!');
+      } else {
+        alert('Export failed: Server did not return a valid URL.');
+      }
+    } catch (err) {
+      alert(`Export error: ${err.message}`);
+    } finally {
+      setIsExporting(false);
     }
   };
 
@@ -157,21 +213,25 @@ const AppProvider = ({ children }) => {
 
   return (
     <AppContext.Provider value={{
-      activeScreen, setActiveScreen,
-      isSettingsOpen, setIsSettingsOpen,
+      activeTab, setActiveTab,
       useGemini, setUseGemini,
       videoSpeed, setVideoSpeed,
       letterSpeed, setLetterSpeed,
       fallbackMode, setFallbackMode,
-      recordType, setRecordType,
-      inputText, setInputText,
-      transcript, sequence,
+      isLiveMode, setIsLiveMode,
+      pauseSensitivity, setPauseSensitivity,
+      sequence, setSequence,
       currentIndex, setCurrentIndex,
       currentSign, setCurrentSign,
       isPlaying, setIsPlaying,
-      isLoading, nmsMarker, facialExpression,
-      statusMessage, translateText, translateVoice,
-      restartSequence, jumpToSign
+      transcript, setTranscript,
+      liveInterimText, setLiveInterimText,
+      facialExpression, setFacialExpression,
+      isLoading, statusMessage, setStatusMessage,
+      allSigns, loadLexicon,
+      isExporting,
+      translateText, translateVoice,
+      exportStitchedVideo, restartSequence, jumpToSign
     }}>
       {children}
     </AppContext.Provider>
@@ -180,69 +240,15 @@ const AppProvider = ({ children }) => {
 
 const useApp = () => useContext(AppContext);
 
-// ----------------------------------------------------
-// 2. SVG Icons Matching Reference Design
-// ----------------------------------------------------
-const HandLogoIcon = ({ size = 38 }) => (
+// =========================================================================
+// 2. SVG Icons Component Suite
+// =========================================================================
+const HandLogo = ({ size = 36 }) => (
   <svg width={size} height={size} viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path d="M16 14C16 11.79 17.79 10 20 10C22.21 10 24 11.79 24 14V24H16V14Z" fill="#5E48E8" />
     <path d="M24 12C24 9.79 25.79 8 28 8C30.21 8 32 9.79 32 12V24H24V12Z" fill="#7C6BF0" />
     <path d="M32 15C32 13.07 33.57 11.5 35.5 11.5C37.43 11.5 39 13.07 39 15V26C39 33.18 33.18 39 26 39H22C16.48 39 12 34.52 12 29V25C12 23.34 13.34 22 15 22C16.66 22 18 23.34 18 25V28H20V18C20 16.34 21.34 15 23 15C23.36 15 23.69 15.06 24 15.18V12Z" fill="#9D8FFA" />
-    <circle cx="10" cy="20" r="4" fill="#6EE7B7" opacity="0.8" />
-  </svg>
-);
-
-const GearIcon = ({ size = 22 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="12" cy="12" r="3"></circle>
-    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-  </svg>
-);
-
-const TextSignCardIcon = ({ size = 30 }) => (
-  <svg width={size} height={size} viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect x="2" y="4" width="14" height="18" rx="3" fill="#5E48E8" fillOpacity="0.15" />
-    <path d="M5 8H13M9 8V18" stroke="#5E48E8" strokeWidth="2" strokeLinecap="round" />
-    <path d="M17 14C17 12.34 18.34 11 20 11C21.66 11 23 12.34 23 14V20C23 23.31 20.31 26 17 26H16C13.79 26 12 24.21 12 22V20" stroke="#7C6BF0" strokeWidth="2" strokeLinecap="round" />
-    <path d="M23 15C23 13.9 23.9 13 25 13C26.1 13 27 13.9 27 15V22" stroke="#9D8FFA" strokeWidth="1.8" strokeLinecap="round" />
-  </svg>
-);
-
-const SignTextCardIcon = ({ size = 30 }) => (
-  <svg width={size} height={size} viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M4 10V6C4 4.9 4.9 4 6 4H10" stroke="#10B981" strokeWidth="2.2" strokeLinecap="round" />
-    <path d="M22 4H26C27.1 4 28 4.9 28 6V10" stroke="#10B981" strokeWidth="2.2" strokeLinecap="round" />
-    <path d="M4 22V26C4 27.1 4.9 28 6 28H10" stroke="#10B981" strokeWidth="2.2" strokeLinecap="round" />
-    <path d="M22 28H26C27.1 28 28 27.1 28 26V22" stroke="#10B981" strokeWidth="2.2" strokeLinecap="round" />
-    <path d="M12 11V21M16 11V21M9 14H19" stroke="#059669" strokeWidth="2" strokeLinecap="round" />
-  </svg>
-);
-
-const ArrowRightIcon = ({ size = 20 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-    <line x1="5" y1="12" x2="19" y2="12"></line>
-    <polyline points="12 5 19 12 12 19"></polyline>
-  </svg>
-);
-
-const BackArrowIcon = ({ size = 22 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-    <line x1="19" y1="12" x2="5" y2="12"></line>
-    <polyline points="12 19 5 12 12 5"></polyline>
-  </svg>
-);
-
-const RestartIcon = ({ size = 18 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
-  </svg>
-);
-
-const ExitIcon = ({ size = 18 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-    <polyline points="16 17 21 12 16 7"></polyline>
-    <line x1="21" y1="12" x2="9" y2="12"></line>
+    <circle cx="10" cy="20" r="4" fill="#10B981" />
   </svg>
 );
 
@@ -252,181 +258,9 @@ const FullscreenIcon = ({ size = 16 }) => (
   </svg>
 );
 
-const TypeSentenceIcon = ({ size = 18 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-    <polyline points="14 2 14 8 20 8"></polyline>
-    <line x1="16" y1="13" x2="8" y2="13"></line>
-    <line x1="16" y1="17" x2="8" y2="17"></line>
-    <polyline points="10 9 9 9 8 9"></polyline>
-  </svg>
-);
-
-const MicIcon = ({ size = 18 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
-    <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-    <line x1="12" y1="19" x2="12" y2="23"></line>
-    <line x1="8" y1="23" x2="16" y2="23"></line>
-  </svg>
-);
-
-// ----------------------------------------------------
-// 3. Components
-// ----------------------------------------------------
-
-const TopHeader = () => {
-  const { setIsSettingsOpen } = useApp();
-  return (
-    <header className="app-top-header">
-      <div className="brand-group">
-        <div className="brand-icon-wrapper">
-          <HandLogoIcon size={40} />
-        </div>
-        <h1 className="brand-title">Sign Language<br />Translator</h1>
-      </div>
-      <button 
-        className="icon-btn-ghost" 
-        onClick={() => setIsSettingsOpen(true)}
-        title="Settings & Configurations"
-        aria-label="Settings"
-      >
-        <GearIcon size={22} />
-      </button>
-    </header>
-  );
-};
-
-const HomeScreen = () => {
-  const { setActiveScreen } = useApp();
-  return (
-    <div className="screen-container">
-      <TopHeader />
-      <h2 className="section-subtitle">Choose an Option</h2>
-      <div className="option-cards-container">
-        {/* Option 1: Text To Sign Language */}
-        <div 
-          className="option-card card-lavender"
-          onClick={() => setActiveScreen('translator')}
-          role="button"
-          tabIndex={0}
-        >
-          <div className="card-icon-badge">
-            <TextSignCardIcon size={32} />
-          </div>
-          <div className="card-content">
-            <h3 className="card-title-text">Text To Sign Language</h3>
-            <p className="card-desc-text">Type a sentence and see it in sign language</p>
-          </div>
-          <div className="card-arrow">
-            <ArrowRightIcon size={20} />
-          </div>
-        </div>
-
-        {/* Option 2: Sign Language To Text */}
-        <div 
-          className="option-card card-mint"
-          onClick={() => setActiveScreen('sign_to_text')}
-          role="button"
-          tabIndex={0}
-        >
-          <div className="card-icon-badge">
-            <SignTextCardIcon size={32} />
-          </div>
-          <div className="card-content">
-            <h3 className="card-title-text">Sign Language To Text</h3>
-            <p className="card-desc-text">Use sign language and get text translation</p>
-          </div>
-          <div className="card-arrow">
-            <ArrowRightIcon size={20} />
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-const ScreenHeader = ({ title = "Text To Sign Language" }) => {
-  const { setActiveScreen, restartSequence } = useApp();
-  return (
-    <div className="screen-top-bar">
-      <div className="left-group">
-        <button 
-          className="icon-btn-ghost" 
-          onClick={() => setActiveScreen('home')}
-          title="Back to Home"
-          aria-label="Back"
-        >
-          <BackArrowIcon size={20} />
-        </button>
-        <h2 className="screen-page-title">{title}</h2>
-      </div>
-      <div className="header-actions-group">
-        <button 
-          className="header-action-btn"
-          onClick={restartSequence}
-          title="Replay signing from beginning"
-        >
-          <RestartIcon size={16} />
-          <span>Restart</span>
-        </button>
-        <button 
-          className="header-action-btn"
-          onClick={() => setActiveScreen('home')}
-          title="Exit to home"
-        >
-          <ExitIcon size={16} />
-          <span>Exit</span>
-        </button>
-      </div>
-    </div>
-  );
-};
-
-const RecordTypePill = () => {
-  const { recordType, setRecordType } = useApp();
-  const [isOpen, setIsOpen] = useState(false);
-  const options = ['Sentence', 'Word-by-Word', 'Live Continuous'];
-
-  return (
-    <div className="record-type-container" style={{ position: 'relative' }}>
-      <button 
-        className="record-type-pill" 
-        onClick={() => setIsOpen(!isOpen)}
-        title="Select Record Type"
-      >
-        <span>Record Type: {recordType}</span>
-        <span style={{ fontSize: '0.65rem' }}>▼</span>
-      </button>
-
-      {isOpen && (
-        <div style={{
-          position: 'absolute', top: '110%', left: '50%', transform: 'translateX(-50%)',
-          background: '#ffffff', borderRadius: '12px', boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
-          border: '1px solid #eceef5', padding: '0.35rem', zIndex: 30, minWidth: '160px',
-          display: 'flex', flexDirection: 'column', gap: '2px'
-        }}>
-          {options.map((opt) => (
-            <button
-              key={opt}
-              style={{
-                padding: '0.45rem 0.8rem', border: 'none',
-                background: opt === recordType ? '#f2effe' : 'transparent',
-                color: opt === recordType ? '#5e48e8' : '#1e1f2a',
-                fontWeight: opt === recordType ? '700' : '500',
-                borderRadius: '8px', fontSize: '0.8rem', textAlign: 'left', cursor: 'pointer'
-              }}
-              onClick={() => { setRecordType(opt); setIsOpen(false); }}
-            >
-              {opt}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-};
-
+// =========================================================================
+// 3. Canvas 60fps Video Player Viewport
+// =========================================================================
 const VideoPlayerCanvas = () => {
   const canvasRef = useRef(null);
   const containerRef = useRef(null);
@@ -448,7 +282,7 @@ const VideoPlayerCanvas = () => {
     canvas.height = 720;
     const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
 
-    ctx.fillStyle = '#1e202d';
+    ctx.fillStyle = '#191b28';
     ctx.fillRect(0, 0, 720, 720);
 
     const vidA = document.createElement('video');
@@ -481,7 +315,7 @@ const VideoPlayerCanvas = () => {
       const canvas = canvasRef.current;
       if (canvas) {
         const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#1e202d';
+        ctx.fillStyle = '#191b28';
         ctx.fillRect(0, 0, 720, 720);
       }
       return;
@@ -558,7 +392,7 @@ const VideoPlayerCanvas = () => {
     <div className="video-player-card" ref={containerRef}>
       <canvas className="canvas-player-stream" ref={canvasRef} />
 
-      <button className="video-fullscreen-btn" onClick={toggleFullscreen} title="Toggle Fullscreen" aria-label="Fullscreen">
+      <button className="video-fullscreen-btn" onClick={toggleFullscreen} title="Fullscreen" aria-label="Fullscreen">
         <FullscreenIcon size={16} />
       </button>
 
@@ -574,12 +408,12 @@ const VideoPlayerCanvas = () => {
             {currentSign ? currentSign.label.replace('_', ' ') : 'READY'}
           </div>
           <div className="gloss-text-sub">
-            {currentSign ? `[ ${(currentSign.english_concept || currentSign.label).toUpperCase()} ]` : '[ TYPE OR SPEAK SENTENCE ]'}
+            {currentSign ? `[ ${(currentSign.english_concept || currentSign.label).toUpperCase()} ]` : '[ TAP MIC OR SPEAK ]'}
           </div>
         </div>
 
         {sequence && sequence.length > 0 && (
-          <div style={{ fontSize: '0.72rem', color: '#cbd2e0', fontWeight: '600' }}>
+          <div style={{ fontSize: '0.74rem', color: '#cbd2e0', fontWeight: '700' }}>
             {currentIndex + 1} / {sequence.length}
           </div>
         )}
@@ -588,21 +422,26 @@ const VideoPlayerCanvas = () => {
   );
 };
 
-const InputBottomSheet = () => {
-  const [activeTab, setActiveTab] = useState('type');
+// =========================================================================
+// 4. TAB 1: Voice to ISL Translation Studio (Core Screen)
+// =========================================================================
+const VoiceToISLScreen = () => {
+  const [inputText, setInputText] = useState('');
+  const [showTextInput, setShowTextInput] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
-  const [audioText, setAudioText] = useState('');
-  const waveformCanvasRef = useRef(null);
+  const [recordingStatus, setRecordingStatus] = useState('Tap microphone to speak');
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
-  const audioContextRef = useRef(null);
   const streamRef = useRef(null);
-  const animFrameRef = useRef(null);
+  const speechRecRef = useRef(null);
   const fileInputRef = useRef(null);
 
   const {
-    inputText, setInputText, translateText, translateVoice,
-    isLoading, sequence, currentIndex, jumpToSign
+    isLiveMode, setIsLiveMode,
+    translateText, translateVoice,
+    transcript, liveInterimText, setLiveInterimText,
+    sequence, currentIndex, jumpToSign,
+    restartSequence, exportStitchedVideo, isExporting, isLoading
   } = useApp();
 
   const QUICK_PROMPTS = [
@@ -614,52 +453,74 @@ const InputBottomSheet = () => {
     "I wake up early every morning"
   ];
 
-  const handleTextSubmit = (e) => {
-    e?.preventDefault();
-    if (inputText.trim()) translateText(inputText);
+  // Continuous Live Speech Recognition
+  const toggleLiveMode = () => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      alert("Live speech recognition requires Chrome or Edge browser. Please use the Push-to-Talk mic button.");
+      return;
+    }
+
+    if (!isLiveMode) {
+      try {
+        const sr = new SpeechRecognition();
+        sr.continuous = true;
+        sr.interimResults = true;
+        sr.lang = 'en-US';
+
+        sr.onresult = (e) => {
+          let interim = '';
+          let final = '';
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            if (e.results[i].isFinal) final += e.results[i][0].transcript;
+            else interim += e.results[i][0].transcript;
+          }
+          if (interim) setLiveInterimText(interim);
+          if (final && final.trim()) {
+            setLiveInterimText('');
+            translateText(final.trim());
+          }
+        };
+
+        sr.onerror = (e) => {
+          if (e.error !== 'no-speech') console.warn('Live speech event:', e.error);
+        };
+
+        sr.onend = () => {
+          if (speechRecRef.current) {
+            try { speechRecRef.current.start(); } catch(e) {}
+          }
+        };
+
+        sr.start();
+        speechRecRef.current = sr;
+        setIsLiveMode(true);
+        setRecordingStatus('🎙️ Live Listening active: Speak continuously...');
+      } catch (err) {
+        console.error(err);
+      }
+    } else {
+      if (speechRecRef.current) {
+        speechRecRef.current.stop();
+        speechRecRef.current = null;
+      }
+      setIsLiveMode(false);
+      setRecordingStatus('Tap microphone to speak');
+      setLiveInterimText('');
+    }
   };
 
-  const handlePromptClick = (prompt) => {
-    setInputText(prompt);
-    translateText(prompt);
-  };
-
+  // Push-to-Talk Audio Recording
   const startRecording = async () => {
+    if (isLiveMode) {
+      toggleLiveMode();
+      return;
+    }
+
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
       audioChunksRef.current = [];
-
-      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      audioContextRef.current = audioCtx;
-      const analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 128;
-      const source = audioCtx.createMediaStreamSource(stream);
-      source.connect(analyser);
-
-      const canvas = waveformCanvasRef.current;
-      const ctx = canvas ? canvas.getContext('2d') : null;
-
-      const drawWaveform = () => {
-        if (!analyser || !ctx || !canvas) return;
-        const bufferLength = analyser.frequencyBinCount;
-        const dataArray = new Uint8Array(bufferLength);
-        analyser.getByteFrequencyData(dataArray);
-
-        ctx.fillStyle = 'rgba(244, 246, 251, 0.5)';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        const barWidth = (canvas.width / bufferLength) * 2;
-        let x = 0;
-        for (let i = 0; i < bufferLength; i++) {
-          const barHeight = (dataArray[i] / 255) * canvas.height;
-          ctx.fillStyle = '#5e48e8';
-          ctx.fillRect(x, canvas.height - barHeight, barWidth - 1, barHeight);
-          x += barWidth;
-        }
-        animFrameRef.current = requestAnimationFrame(drawWaveform);
-      };
-      drawWaveform();
 
       const mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/wav';
       const recorder = new MediaRecorder(stream, { mimeType });
@@ -671,125 +532,372 @@ const InputBottomSheet = () => {
 
       recorder.start();
       setIsRecording(true);
-      setAudioText('Listening... Speak clearly in English');
+      setRecordingStatus('Listening... Tap mic again when finished speaking');
     } catch (err) {
-      console.error('Microphone error:', err);
-      alert('Microphone access required. Please allow microphone permission.');
+      alert('Microphone permission required to record speech.');
     }
   };
 
   const stopRecording = () => {
-    const recorder = mediaRecorderRef.current;
-    if (recorder && isRecording) {
-      recorder.onstop = () => {
-        const blob = new Blob(audioChunksRef.current, { type: recorder.mimeType });
+    const rec = mediaRecorderRef.current;
+    if (rec && isRecording) {
+      rec.onstop = () => {
+        const blob = new Blob(audioChunksRef.current, { type: rec.mimeType });
         setIsRecording(false);
-        setAudioText('Audio recorded! Processing translation...');
-        if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+        setRecordingStatus('Processing voice audio with Faster-Whisper...');
         if (streamRef.current) streamRef.current.getTracks().forEach(t => t.stop());
-        if (audioContextRef.current) audioContextRef.current.close();
         translateVoice(blob);
       };
-      recorder.stop();
-    }
-  };
-
-  const handleFileUpload = (e) => {
-    if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0];
-      setAudioText(`Loaded: ${file.name}`);
-      translateVoice(file);
+      rec.stop();
     }
   };
 
   return (
-    <div className="input-bottom-sheet">
-      <div className="input-tabs-bar">
-        <button className={`input-tab-btn ${activeTab === 'type' ? 'active' : ''}`} onClick={() => setActiveTab('type')}>
-          <TypeSentenceIcon size={16} />
-          <span>Type Sentence</span>
+    <div className="screen-container">
+      {/* Top Header */}
+      <div className="screen-top-bar">
+        <div className="left-group">
+          <HandLogo size={32} />
+          <div>
+            <h1 className="brand-title">VAANI</h1>
+            <div className="brand-subtitle">Voice to Indian Sign Language</div>
+          </div>
+        </div>
+
+        <div className="header-actions-group">
+          <button className="header-action-btn" onClick={restartSequence} title="Replay">
+            🔄 Restart
+          </button>
+          <button className="header-action-btn export-btn" onClick={exportStitchedVideo} disabled={isExporting} title="Export MP4">
+            {isExporting ? '⏳...' : '📥 Export MP4'}
+          </button>
+        </div>
+      </div>
+
+      {/* Mode Controls */}
+      <div className="mode-control-row">
+        <button className={`live-toggle-btn ${isLiveMode ? 'active' : ''}`} onClick={toggleLiveMode}>
+          <span className="live-indicator-dot"></span>
+          <span>{isLiveMode ? 'Live Mode: ON' : '⚡ Live Hands-Free Mode'}</span>
         </button>
-        <button className={`input-tab-btn ${activeTab === 'audio' ? 'active' : ''}`} onClick={() => setActiveTab('audio')}>
-          <MicIcon size={16} />
-          <span>Record Audio</span>
+
+        <button 
+          className="record-type-pill" 
+          onClick={() => setShowTextInput(!showTextInput)}
+        >
+          <span>{showTextInput ? '🎤 Switch to Mic' : '⌨️ Type Text'}</span>
         </button>
       </div>
 
-      {activeTab === 'type' && (
-        <>
-          <div className="sentence-textarea-wrapper">
-            <textarea
-              className="sentence-textarea"
-              placeholder="Type your sentence here..."
-              value={inputText}
-              maxLength={200}
-              onChange={(e) => setInputText(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault();
-                  handleTextSubmit();
+      {/* Video Viewport */}
+      <VideoPlayerCanvas />
+
+      {/* Bottom Sheet Card */}
+      <div className="input-bottom-sheet">
+        {/* Live Subtitle Caption HUD */}
+        <div className="live-hud-box">
+          <div className="live-hud-tag">
+            {isLiveMode ? '🎙️ LIVE STREAMING CAPTIONS' : '🗣️ SPEECH RECOGNITION'}
+          </div>
+          <div className="live-hud-text">
+            {liveInterimText ? `"${liveInterimText}..."` : transcript ? `"${transcript}"` : 'Spoken words will appear here live...'}
+          </div>
+        </div>
+
+        {/* Primary Voice Action Area */}
+        {!showTextInput ? (
+          <div className="voice-action-panel">
+            <button
+              className={`mic-hero-btn ${isRecording || isLiveMode ? 'recording' : ''}`}
+              onClick={isRecording ? stopRecording : startRecording}
+              title="Click to Record"
+            >
+              {isRecording ? '⏹' : isLiveMode ? '⚡' : '🎤'}
+            </button>
+
+            <div className="voice-status-caption">
+              {recordingStatus}
+            </div>
+
+            <input
+              type="file"
+              ref={fileInputRef}
+              accept="audio/*"
+              style={{ display: 'none' }}
+              onChange={(e) => {
+                if (e.target.files && e.target.files[0]) {
+                  translateVoice(e.target.files[0]);
                 }
               }}
             />
-            <span className="char-counter">{inputText.length}/200</span>
-          </div>
 
-          <div className="prompts-carousel">
-            {QUICK_PROMPTS.map((prompt, idx) => (
-              <button key={idx} className="prompt-mini-chip" onClick={() => handlePromptClick(prompt)}>
-                {prompt}
-              </button>
-            ))}
+            <button
+              style={{
+                background: 'transparent',
+                border: '1px solid #dcdff0',
+                borderRadius: '8px',
+                padding: '0.35rem 0.75rem',
+                fontSize: '0.75rem',
+                color: 'var(--text-secondary)',
+                cursor: 'pointer'
+              }}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              📂 Upload Voice Note (.wav/.mp3/.m4a)
+            </button>
           </div>
+        ) : (
+          /* Secondary Textarea Input */
+          <>
+            <div className="sentence-textarea-wrapper">
+              <textarea
+                className="sentence-textarea"
+                placeholder="Type your sentence here..."
+                value={inputText}
+                maxLength={200}
+                onChange={(e) => setInputText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    if (inputText.trim()) translateText(inputText);
+                  }
+                }}
+              />
+              <span className="char-counter">{inputText.length}/200</span>
+            </div>
 
-          <button className="btn-primary-play" onClick={handleTextSubmit} disabled={isLoading || !inputText.trim()}>
-            <span>{isLoading ? '⏳ Processing...' : '▶ Play / Translate'}</span>
-          </button>
-        </>
-      )}
+            <div className="prompts-carousel">
+              {QUICK_PROMPTS.map((prompt, idx) => (
+                <button
+                  key={idx}
+                  className="prompt-mini-chip"
+                  onClick={() => {
+                    setInputText(prompt);
+                    translateText(prompt);
+                  }}
+                >
+                  {prompt}
+                </button>
+              ))}
+            </div>
 
-      {activeTab === 'audio' && (
-        <div className="audio-tab-container">
-          <canvas ref={waveformCanvasRef} className="audio-waveform-canvas" width={340} height={38} />
-          <button className={`mic-recording-btn ${isRecording ? 'recording' : ''}`} onClick={isRecording ? stopRecording : startRecording}>
-            {isRecording ? '⏹' : '🎤'}
-          </button>
-          <div className="audio-status-label">{audioText || 'Press microphone to record speech'}</div>
-          <input type="file" ref={fileInputRef} accept="audio/*" style={{ display: 'none' }} onChange={handleFileUpload} />
-          <button style={{ background: 'transparent', border: '1px solid #dcdff0', borderRadius: '8px', padding: '0.4rem 0.8rem', fontSize: '0.75rem', color: 'var(--text-secondary)', cursor: 'pointer' }} onClick={() => fileInputRef.current?.click()}>
-            📂 Upload Audio File (.wav/.mp3)
-          </button>
-        </div>
-      )}
+            <button
+              className="btn-primary-play"
+              onClick={() => {
+                if (inputText.trim()) translateText(inputText);
+              }}
+              disabled={isLoading || !inputText.trim()}
+            >
+              <span>{isLoading ? '⏳ Processing...' : '▶ Play / Translate'}</span>
+            </button>
+          </>
+        )}
 
-      {sequence && sequence.length > 0 && (
-        <div style={{ marginTop: '0.2rem' }}>
-          <div style={{ fontSize: '0.7rem', fontWeight: '700', color: 'var(--text-muted)', marginBottom: '0.3rem' }}>
-            SIGN SEQUENCE ({sequence.length} SIGNS)
+        {/* Sequence Queue Chips */}
+        {sequence && sequence.length > 0 && (
+          <div style={{ marginTop: '0.1rem' }}>
+            <div style={{ fontSize: '0.7rem', fontWeight: '800', color: 'var(--text-muted)', marginBottom: '0.25rem' }}>
+              SIGN SEQUENCE ({sequence.length} SIGNS)
+            </div>
+            <div className="sequence-chips-scroll">
+              {sequence.map((item, idx) => (
+                <button
+                  key={idx}
+                  className={`sign-pill-chip ${idx === currentIndex ? 'active' : ''}`}
+                  onClick={() => jumpToSign(idx)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="sequence-chips-scroll">
-            {sequence.map((item, idx) => (
-              <button key={idx} className={`sign-pill-chip ${idx === currentIndex ? 'active' : ''}`} onClick={() => jumpToSign(idx)}>
-                {item.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 };
 
-const TranslatorScreen = () => (
-  <div className="screen-container">
-    <ScreenHeader title="Text To Sign Language" />
-    <RecordTypePill />
-    <VideoPlayerCanvas />
-    <InputBottomSheet />
-  </div>
-);
+// =========================================================================
+// 5. TAB 2: Clip Studio (Browse & Replace 290 Sign Clips)
+// =========================================================================
+const ClipStudioScreen = () => {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCat, setSelectedCat] = useState('all');
+  const [uploadTargetSignId, setUploadTargetSignId] = useState(null);
+  const uploadFileInputRef = useRef(null);
 
-const SignToTextScreen = () => {
+  const { allSigns, loadLexicon, setSequence, setCurrentIndex, setIsPlaying, setActiveTab } = useApp();
+
+  const ACTION_SIGNS = new Set(["SIT", "STAND", "RUN", "WALK", "PLAY", "COOK", "CLEAN", "DRIVE", "TALK", "LOOK", "EAT", "DRINK", "SLEEP", "WAKE", "WORK", "STUDY", "READ", "WRITE", "HELP", "GIVE", "TAKE", "MAKE", "DO", "BUY", "PAY", "SEND", "LEARN", "TEACH", "WATCH", "LISTEN"]);
+  const EMOTION_SIGNS = new Set(["HAPPY", "SAD", "ANGRY", "AFRAID", "EXCITED", "BORED", "PAIN", "HUNGRY", "THIRSTY", "TIRED", "SICK", "LOVE", "VERY"]);
+  const PLACE_SIGNS = new Set(["HOME", "HOUSE", "OFFICE", "HOSPITAL", "SCHOOL", "COLLEGE", "SHOP", "MARKET", "BANK", "AIRPORT", "STATION", "HOTEL", "RESTAURANT", "POLICE_STATION", "BATHROOM", "ROOM", "ROAD", "BUS", "TRAIN", "CAR", "CITY", "PLACE", "INDIA"]);
+
+  const categories = [
+    { id: 'all', label: 'All Signs (290)' },
+    { id: 'actions', label: 'Actions' },
+    { id: 'emotions', label: 'Emotions' },
+    { id: 'places', label: 'Places' },
+    { id: 'alphabet', label: 'Alphabet (A-Z)' },
+    { id: 'digits', label: 'Digits (0-9)' },
+    { id: 'custom', label: 'Custom Recorded' },
+    { id: 'generated', label: 'Demo Generated' }
+  ];
+
+  const filteredSigns = allSigns.filter(sign => {
+    const q = searchQuery.toLowerCase().trim();
+    const matchesSearch = !q || sign.label.toLowerCase().includes(q) || sign.sign_id.toLowerCase().includes(q) || (sign.english_concepts && sign.english_concepts.some(c => c.toLowerCase().includes(q)));
+    if (!matchesSearch) return false;
+
+    if (selectedCat === 'custom') return sign.is_custom_recording;
+    if (selectedCat === 'generated') return !sign.is_custom_recording;
+    if (selectedCat === 'alphabet') return sign.label.startsWith('LETTER_');
+    if (selectedCat === 'digits') return sign.label.startsWith('DIGIT_');
+    if (selectedCat === 'actions') return ACTION_SIGNS.has(sign.label);
+    if (selectedCat === 'emotions') return EMOTION_SIGNS.has(sign.label);
+    if (selectedCat === 'places') return PLACE_SIGNS.has(sign.label);
+    return true;
+  });
+
+  const handlePreview = (sign) => {
+    setSequence([{
+      sign_id: sign.sign_id,
+      label: sign.label,
+      clip_url: sign.clip_url,
+      english_concept: (sign.english_concepts && sign.english_concepts[0]) || sign.label.toLowerCase()
+    }]);
+    setCurrentIndex(0);
+    setIsPlaying(true);
+    setActiveTab('voice');
+  };
+
+  const handleReplaceClick = (signId) => {
+    setUploadTargetSignId(signId);
+    uploadFileInputRef.current?.click();
+  };
+
+  const handleFileChange = async (e) => {
+    if (!uploadTargetSignId || !e.target.files || !e.target.files[0]) return;
+    const file = e.target.files[0];
+    const formData = new FormData();
+    formData.append('sign_id', uploadTargetSignId);
+    formData.append('file', file);
+
+    try {
+      const res = await fetch('/api/lexicon/upload-clip', {
+        method: 'POST',
+        body: formData
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert(`Successfully uploaded custom video clip for ${uploadTargetSignId}!`);
+        loadLexicon();
+      }
+    } catch (err) {
+      alert(`Upload failed: ${err.message}`);
+    } finally {
+      e.target.value = '';
+      setUploadTargetSignId(null);
+    }
+  };
+
+  return (
+    <div className="screen-container">
+      <div className="screen-top-bar">
+        <div>
+          <h2 className="screen-page-title">📁 Clip Studio & Repository</h2>
+          <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+            Replace demo videos with your own recorded sign clips
+          </div>
+        </div>
+      </div>
+
+      <div className="clip-studio-container">
+        {/* Search & Category Filter */}
+        <div className="search-filter-box">
+          <input
+            type="text"
+            className="search-input-field"
+            placeholder="Search 290 signs or concepts..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+
+          <div className="category-filter-chips">
+            {categories.map(cat => (
+              <button
+                key={cat.id}
+                className={`cat-filter-btn ${selectedCat === cat.id ? 'active' : ''}`}
+                onClick={() => setSelectedCat(cat.id)}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Hidden Upload Input */}
+        <input
+          type="file"
+          ref={uploadFileInputRef}
+          accept="video/mp4,video/webm"
+          style={{ display: 'none' }}
+          onChange={handleFileChange}
+        />
+
+        {/* Fallback Unknown Sign Card */}
+        <div className="clip-card" style={{ borderColor: 'rgba(244, 63, 94, 0.4)' }}>
+          <div className="clip-card-header">
+            <span className="clip-id-tag">SIGN_UNKNOWN</span>
+            <span className="clip-status-badge custom" style={{ color: '#e11d48', background: '#ffe4e6' }}>
+              Default Fallback
+            </span>
+          </div>
+          <div className="clip-label-title">UNKNOWN / FALLBACK GESTURE</div>
+          <div className="clip-concepts-sub">Played when a word is not recognized in vocabulary.</div>
+          <div className="clip-card-actions">
+            <button className="btn-card-preview" onClick={() => handlePreview({ sign_id: 'SIGN_UNKNOWN', label: 'UNKNOWN', clip_url: '/media/clips/unknown.mp4' })}>
+              ▶ Preview
+            </button>
+            <button className="btn-card-replace" onClick={() => handleReplaceClick('SIGN_UNKNOWN')}>
+              ⬆ Replace unknown.mp4
+            </button>
+          </div>
+        </div>
+
+        {/* Signs Grid */}
+        <div className="clips-grid">
+          {filteredSigns.map(sign => (
+            <div key={sign.sign_id} className="clip-card">
+              <div className="clip-card-header">
+                <span className="clip-id-tag">{sign.sign_id}</span>
+                <span className={`clip-status-badge ${sign.is_custom_recording ? 'custom' : 'generated'}`}>
+                  {sign.is_custom_recording ? 'Custom Recorded' : 'Demo Generated'}
+                </span>
+              </div>
+              <div className="clip-label-title">{sign.label}</div>
+              <div className="clip-concepts-sub">
+                {sign.english_concepts ? sign.english_concepts.slice(0, 3).join(', ') : sign.label.toLowerCase()}
+              </div>
+              <div className="clip-card-actions">
+                <button className="btn-card-preview" onClick={() => handlePreview(sign)}>
+                  ▶ Preview
+                </button>
+                <button className="btn-card-replace" onClick={() => handleReplaceClick(sign.sign_id)}>
+                  ⬆ Replace .mp4
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// =========================================================================
+// 6. TAB 3: ISL to Voice / Text (Camera Gesture Scanner)
+// =========================================================================
+const ISLToVoiceScreen = () => {
   const videoRef = useRef(null);
   const [isCameraActive, setIsCameraActive] = useState(false);
   const [recognizedText, setRecognizedText] = useState('HELLO MY FRIEND HOW ARE YOU');
@@ -822,26 +930,34 @@ const SignToTextScreen = () => {
 
   return (
     <div className="screen-container">
-      <ScreenHeader title="Sign Language To Text" />
-      <div style={{ width: '100%', aspectRatio: '1/1', background: '#181a26', borderRadius: '22px', position: 'relative', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.25rem' }}>
+      <div className="screen-top-bar">
+        <div>
+          <h2 className="screen-page-title">🤟 ISL to Voice & Text</h2>
+          <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Camera vision gesture recognition</div>
+        </div>
+      </div>
+
+      <div style={{ width: '100%', aspectRatio: '1/1', background: '#181a26', borderRadius: '24px', position: 'relative', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem' }}>
         {isCameraActive ? (
           <video ref={videoRef} autoPlay playsInline muted style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
         ) : (
           <div style={{ textAlign: 'center', color: '#8e92a4', padding: '1rem' }}>
-            <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>📷</div>
-            <p style={{ fontSize: '0.85rem' }}>Camera Stream Active</p>
-            <p style={{ fontSize: '0.72rem', color: '#6366f1', marginTop: '0.25rem' }}>Vision Recognition Engine Running</p>
+            <div style={{ fontSize: '2.5rem', marginBottom: '0.4rem' }}>📷</div>
+            <p style={{ fontSize: '0.86rem', fontWeight: '700' }}>Camera Active</p>
+            <p style={{ fontSize: '0.74rem', color: '#6366f1', marginTop: '0.2rem' }}>Sign Tracking Engine Running</p>
           </div>
         )}
-        <div style={{ position: 'absolute', top: '15%', left: '15%', right: '15%', bottom: '15%', border: '2px dashed rgba(16, 185, 129, 0.7)', borderRadius: '16px', pointerEvents: 'none', boxShadow: '0 0 0 9999px rgba(0, 0, 0, 0.3)' }} />
-        <div style={{ position: 'absolute', top: '12px', left: '12px', background: 'rgba(16, 185, 129, 0.9)', color: '#ffffff', fontSize: '0.72rem', fontWeight: '700', padding: '0.25rem 0.6rem', borderRadius: '9999px' }}>
+        <div style={{ position: 'absolute', top: '15%', left: '15%', right: '15%', bottom: '15%', border: '2px dashed rgba(16, 185, 129, 0.7)', borderRadius: '18px', pointerEvents: 'none', boxShadow: '0 0 0 9999px rgba(0, 0, 0, 0.3)' }} />
+        <div style={{ position: 'absolute', top: '12px', left: '12px', background: 'rgba(16, 185, 129, 0.9)', color: '#ffffff', fontSize: '0.72rem', fontWeight: '700', padding: '0.25rem 0.65rem', borderRadius: '9999px' }}>
           ● Live Gesture Tracking
         </div>
       </div>
 
       <div className="input-bottom-sheet">
-        <div style={{ fontSize: '0.78rem', fontWeight: '700', color: 'var(--text-muted)' }}>TRANSLATED TEXT OUTPUT</div>
-        <div style={{ background: '#f8f9fe', border: '1px solid #e2e5f0', borderRadius: '12px', padding: '0.85rem', minHeight: '80px', fontSize: '0.95rem', fontWeight: '600', color: 'var(--text-heading)', lineHeight: '1.4' }}>
+        <div style={{ fontSize: '0.78rem', fontWeight: '800', color: 'var(--text-muted)' }}>
+          TRANSLATED TEXT OUTPUT
+        </div>
+        <div style={{ background: '#f8f9fe', border: '1px solid #e2e5f0', borderRadius: '12px', padding: '0.85rem', minHeight: '75px', fontSize: '0.95rem', fontWeight: '700', color: 'var(--text-heading)', lineHeight: '1.4' }}>
           {recognizedText}
         </div>
         <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -851,7 +967,7 @@ const SignToTextScreen = () => {
           <button style={{ padding: '0.85rem', background: '#f1f3fa', border: 'none', borderRadius: '12px', fontWeight: '700', cursor: 'pointer' }} onClick={() => {
             const u = new SpeechSynthesisUtterance(recognizedText);
             window.speechSynthesis.speak(u);
-          }} title="Read out loud">
+          }} title="Read aloud">
             🔊 Speak
           </button>
         </div>
@@ -860,35 +976,38 @@ const SignToTextScreen = () => {
   );
 };
 
-const SettingsModal = () => {
+// =========================================================================
+// 7. TAB 4: Settings Screen
+// =========================================================================
+const SettingsScreen = () => {
   const {
-    isSettingsOpen, setIsSettingsOpen,
     useGemini, setUseGemini,
     videoSpeed, setVideoSpeed,
     letterSpeed, setLetterSpeed,
-    fallbackMode, setFallbackMode
+    fallbackMode, setFallbackMode,
+    pauseSensitivity, setPauseSensitivity
   } = useApp();
-
-  if (!isSettingsOpen) return null;
 
   const videoSpeedOptions = [0.75, 1.0, 1.25, 1.5, 2.0];
   const letterSpeedOptions = [1.0, 2.0, 3.0, 4.0, 5.0];
 
   return (
-    <div className="modal-backdrop" onClick={() => setIsSettingsOpen(false)}>
-      <div className="modal-sheet-card" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-header">
-          <h3 className="modal-title">⚙️ App Settings</h3>
-          <button className="btn-close-modal" onClick={() => setIsSettingsOpen(false)} aria-label="Close">✕</button>
+    <div className="screen-container">
+      <div className="screen-top-bar">
+        <div>
+          <h2 className="screen-page-title">⚙️ App Settings</h2>
+          <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Manage AI models and playback controls</div>
         </div>
+      </div>
 
-        {/* 1. Gemini Cloud AI vs Offline */}
+      <div className="settings-section-card">
+        {/* 1. Gemini Cloud AI Toggle */}
         <div className="setting-group-box">
           <div className="setting-row">
             <div>
               <div className="setting-label-title">✨ Google Gemini Cloud AI</div>
               <div className="setting-label-sub">
-                {useGemini ? "Active: Gemini 3.5 Flash semantic concept extraction" : "Active: 100% Offline deterministic NLP rules"}
+                {useGemini ? "Active: Gemini 3.5 Flash concept extraction" : "Active: 100% Offline rule-based NLP"}
               </div>
             </div>
             <label className="switch-toggle">
@@ -898,7 +1017,7 @@ const SettingsModal = () => {
           </div>
         </div>
 
-        {/* 2. Video Playback Speed */}
+        {/* 2. Video Speed */}
         <div className="setting-group-box">
           <div className="setting-row">
             <div>
@@ -919,8 +1038,8 @@ const SettingsModal = () => {
         <div className="setting-group-box">
           <div className="setting-row">
             <div>
-              <div className="setting-label-title">🔤 Fingerspelling & Digit Speed</div>
-              <div className="setting-label-sub">Rapid playback for letters A-Z and digits 0-9 ({letterSpeed}x)</div>
+              <div className="setting-label-title">🔤 Fingerspelling & Number Speed</div>
+              <div className="setting-label-sub">Accelerated spelling for A-Z letters and 0-9 digits ({letterSpeed}x)</div>
             </div>
           </div>
           <div className="speed-pills-row">
@@ -936,7 +1055,7 @@ const SettingsModal = () => {
         <div className="setting-group-box">
           <div className="setting-row">
             <div>
-              <div className="setting-label-title">❓ Unrecognized Word Mode</div>
+              <div className="setting-label-title">❓ Unrecognized Words Fallback</div>
               <div className="setting-label-sub">Choose how unknown vocabulary words are rendered</div>
             </div>
           </div>
@@ -945,27 +1064,79 @@ const SettingsModal = () => {
               🔤 Auto-Fingerspell (A-Z)
             </button>
             <button className={`speed-pill-opt ${fallbackMode === 'gesture' ? 'selected' : ''}`} style={{ flex: 1 }} onClick={() => setFallbackMode('gesture')}>
-              🎬 Fallback Clip
+              🎬 Fallback Gesture Clip
             </button>
           </div>
         </div>
 
-        <button className="btn-primary-play" style={{ marginTop: '0.5rem' }} onClick={() => setIsSettingsOpen(false)}>
-          ✓ Done & Save Preferences
-        </button>
+        {/* 5. Voice Pause Sensitivity */}
+        <div className="setting-group-box">
+          <div className="setting-row">
+            <div>
+              <div className="setting-label-title">⏱️ Voice Pause Sensitivity</div>
+              <div className="setting-label-sub">Silence duration before sentence auto-translates</div>
+            </div>
+          </div>
+          <div className="speed-pills-row">
+            <button className={`speed-pill-opt ${pauseSensitivity === 400 ? 'selected' : ''}`} onClick={() => setPauseSensitivity(400)}>
+              ⚡ 400ms (Fast)
+            </button>
+            <button className={`speed-pill-opt ${pauseSensitivity === 600 ? 'selected' : ''}`} onClick={() => setPauseSensitivity(600)}>
+              ⚡ 600ms (Normal)
+            </button>
+            <button className={`speed-pill-opt ${pauseSensitivity === 850 ? 'selected' : ''}`} onClick={() => setPauseSensitivity(850)}>
+              ⚡ 850ms (Relaxed)
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );
 };
 
+// =========================================================================
+// 8. Persistent Bottom Navigation Bar
+// =========================================================================
+const BottomNavBar = () => {
+  const { activeTab, setActiveTab } = useApp();
+
+  const tabs = [
+    { id: 'voice', label: 'Voice to ISL', icon: '🎙️' },
+    { id: 'clips', label: 'Clip Studio', icon: '📁' },
+    { id: 'scanner', label: 'ISL to Voice', icon: '🤟' },
+    { id: 'settings', label: 'Settings', icon: '⚙️' }
+  ];
+
+  return (
+    <nav className="bottom-nav-bar">
+      {tabs.map((tab) => (
+        <button
+          key={tab.id}
+          className={`nav-tab-item ${activeTab === tab.id ? 'active' : ''}`}
+          onClick={() => setActiveTab(tab.id)}
+        >
+          <span className="nav-icon">{tab.icon}</span>
+          <span>{tab.label}</span>
+        </button>
+      ))}
+    </nav>
+  );
+};
+
+// =========================================================================
+// 9. Root App Component
+// =========================================================================
 const MainRouter = () => {
-  const { activeScreen } = useApp();
+  const { activeTab } = useApp();
+
   return (
     <div className="mobile-app-wrapper">
-      {activeScreen === 'home' && <HomeScreen />}
-      {activeScreen === 'translator' && <TranslatorScreen />}
-      {activeScreen === 'sign_to_text' && <SignToTextScreen />}
-      <SettingsModal />
+      {activeTab === 'voice' && <VoiceToISLScreen />}
+      {activeTab === 'clips' && <ClipStudioScreen />}
+      {activeTab === 'scanner' && <ISLToVoiceScreen />}
+      {activeTab === 'settings' && <SettingsScreen />}
+
+      <BottomNavBar />
     </div>
   );
 };

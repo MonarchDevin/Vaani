@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, Response
@@ -41,6 +41,17 @@ app.mount("/media/exports", StaticFiles(directory=str(MEDIA_EXPORTS_DIR)), name=
 
 # Include API routes
 app.include_router(api_router, prefix="/api")
+
+# Mount ISL-to-Voice Recognition App & WebSocket
+try:
+    from isl_to_voice_model.backend.main import app as isl_vision_app, websocket_recognize
+    app.mount("/api/isl-vision", isl_vision_app)
+    
+    @app.websocket("/ws/recognize")
+    async def recognize_ws(websocket: WebSocket):
+        await websocket_recognize(websocket)
+except Exception as e:
+    print(f"[Warning] Could not mount ISL-to-Voice module: {e}")
 
 # Mount CSS and JS directly for absolute /css/style.css and /js/... paths
 css_dir = FRONTEND_DIR / "css"

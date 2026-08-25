@@ -6,8 +6,8 @@ const { useState, useEffect, useRef, useContext, createContext } = React;
 const AppContext = createContext();
 
 const AppProvider = ({ children }) => {
-  // Navigation: 'voice' | 'clips' | 'scanner' | 'settings'
-  const [activeTab, setActiveTab] = useState('voice');
+  // Navigation: 'home' | 'voice' | 'clips' | 'scanner' | 'settings'
+  const [activeTab, setActiveTab] = useState('home');
 
   // Settings State
   const [useGemini, setUseGemini] = useState(() => {
@@ -241,14 +241,67 @@ const AppProvider = ({ children }) => {
 const useApp = () => useContext(AppContext);
 
 // =========================================================================
-// 2. SVG Icons Component Suite
+// 2. SVG Icons Component Suite (Matching Reference Design)
 // =========================================================================
-const HandLogo = ({ size = 36 }) => (
-  <svg width={size} height={size} viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M16 14C16 11.79 17.79 10 20 10C22.21 10 24 11.79 24 14V24H16V14Z" fill="#5E48E8" />
-    <path d="M24 12C24 9.79 25.79 8 28 8C30.21 8 32 9.79 32 12V24H24V12Z" fill="#7C6BF0" />
-    <path d="M32 15C32 13.07 33.57 11.5 35.5 11.5C37.43 11.5 39 13.07 39 15V26C39 33.18 33.18 39 26 39H22C16.48 39 12 34.52 12 29V25C12 23.34 13.34 22 15 22C16.66 22 18 23.34 18 25V28H20V18C20 16.34 21.34 15 23 15C23.36 15 23.69 15.06 24 15.18V12Z" fill="#9D8FFA" />
-    <circle cx="10" cy="20" r="4" fill="#10B981" />
+const DoubleHandLogo = ({ size = 44 }) => (
+  <svg width={size} height={size} viewBox="0 0 54 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    {/* Left Hand - Darker Purple */}
+    <g transform="translate(2, 4)">
+      <path d="M12 12C12 9.79 13.79 8 16 8C18.21 8 20 9.79 20 12V22H12V12Z" fill="#5E48E8" />
+      <path d="M20 10C20 7.79 21.79 6 24 6C26.21 6 28 7.79 28 10V22H20V10Z" fill="#5E48E8" />
+      <path d="M28 13C28 11.07 29.57 9.5 31.5 9.5C33.43 9.5 35 11.07 35 13V24C35 30.63 29.63 36 23 36H19C13.48 36 9 31.52 9 26V23C9 21.34 10.34 20 12 20C13.66 20 15 21.34 15 23V26H17V16C17 14.34 18.34 13 20 13V10Z" fill="#5E48E8" />
+    </g>
+    {/* Right Hand - Lighter Lavender Accent */}
+    <g transform="translate(18, 10)">
+      <path d="M10 10C10 8.34 11.34 7 13 7C14.66 7 16 8.34 16 10V18H10V10Z" fill="#9D8FFA" />
+      <path d="M16 8C16 6.34 17.34 5 19 5C20.66 5 22 6.34 22 8V18H16V8Z" fill="#9D8FFA" />
+      <path d="M22 11C22 9.5 23.3 8.3 24.8 8.3C26.3 8.3 27.5 9.5 27.5 11V20C27.5 25.5 23 30 17.5 30H14.5C10 30 6.5 26.5 6.5 22V19.5C6.5 18.1 7.6 17 9 17C10.4 17 11.5 18.1 11.5 19.5V22H13V14C13 12.6 14.1 11.5 15.5 11.5V8Z" fill="#9D8FFA" />
+    </g>
+  </svg>
+);
+
+const GearIcon = ({ size = 22 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="12" r="3"></circle>
+    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+  </svg>
+);
+
+const TextToSignBadgeIcon = ({ size = 32 }) => (
+  <svg width={size} height={size} viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+    {/* Speech Bubble Base */}
+    <rect x="2" y="3" width="18" height="20" rx="4" fill="#5E48E8" fillOpacity="0.15" />
+    <path d="M6 8H16M11 8V18" stroke="#5E48E8" strokeWidth="2.5" strokeLinecap="round" />
+    {/* Hand Icon */}
+    <path d="M19 14C19 12.34 20.34 11 22 11C23.66 11 25 12.34 25 14V21C25 24.31 22.31 27 19 27H18C15.79 27 14 25.21 14 23V21" stroke="#5E48E8" strokeWidth="2.2" strokeLinecap="round" />
+    <path d="M25 16C25 14.9 25.9 14 27 14C28.1 14 29 14.9 29 16V23" stroke="#7C6BF0" strokeWidth="2" strokeLinecap="round" />
+  </svg>
+);
+
+const SignToTextBadgeIcon = ({ size = 32 }) => (
+  <svg width={size} height={size} viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+    {/* Targeting Brackets */}
+    <path d="M4 11V6C4 4.9 4.9 4 6 4H11" stroke="#10B981" strokeWidth="2.5" strokeLinecap="round" />
+    <path d="M25 4H30C31.1 4 32 4.9 32 6V11" stroke="#10B981" strokeWidth="2.5" strokeLinecap="round" />
+    <path d="M4 25V30C4 31.1 4.9 32 6 32H11" stroke="#10B981" strokeWidth="2.5" strokeLinecap="round" />
+    <path d="M25 32H30C31.1 32 32 31.1 32 30V25" stroke="#10B981" strokeWidth="2.5" strokeLinecap="round" />
+    {/* Hand & T */}
+    <path d="M12 13V23M16 13V23M9 16H19" stroke="#059669" strokeWidth="2" strokeLinecap="round" />
+    <path d="M22 17H28M25 17V25" stroke="#10B981" strokeWidth="2" strokeLinecap="round" />
+  </svg>
+);
+
+const ArrowRightIcon = ({ size = 20 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="5" y1="12" x2="19" y2="12"></line>
+    <polyline points="12 5 19 12 12 19"></polyline>
+  </svg>
+);
+
+const BackArrowIcon = ({ size = 22 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="19" y1="12" x2="5" y2="12"></line>
+    <polyline points="12 19 5 12 12 5"></polyline>
   </svg>
 );
 
@@ -259,7 +312,83 @@ const FullscreenIcon = ({ size = 16 }) => (
 );
 
 // =========================================================================
-// 3. Canvas 60fps Video Player Viewport
+// 3. HOME SCREEN (Matching Exact Reference Screenshot)
+// =========================================================================
+const HomeScreen = () => {
+  const { setActiveTab } = useApp();
+
+  return (
+    <div className="screen-container">
+      {/* Top Header */}
+      <header className="app-top-header">
+        <div className="brand-group">
+          <div className="brand-icon-wrapper">
+            <DoubleHandLogo size={46} />
+          </div>
+          <div>
+            <h1 className="brand-title">Sign Language<br />Translator</h1>
+          </div>
+        </div>
+
+        <button 
+          className="icon-btn-ghost" 
+          onClick={() => setActiveTab('settings')}
+          title="Settings & Speed Controls"
+          aria-label="Settings"
+        >
+          <GearIcon size={22} />
+        </button>
+      </header>
+
+      {/* Centered Heading */}
+      <h2 className="section-subtitle">Choose an Option</h2>
+
+      {/* 2 Option Cards */}
+      <div className="option-cards-container">
+        {/* Card 1: Text / Voice To Sign Language */}
+        <div 
+          className="option-card card-lavender"
+          onClick={() => setActiveTab('voice')}
+          role="button"
+          tabIndex={0}
+        >
+          <div className="card-icon-badge">
+            <TextToSignBadgeIcon size={34} />
+          </div>
+          <div className="card-content">
+            <h3 className="card-title-text">Text To Sign Language</h3>
+            <p className="card-desc-text">Type a sentence and see it in sign language</p>
+          </div>
+          <div className="card-arrow">
+            <ArrowRightIcon size={20} />
+          </div>
+        </div>
+
+        {/* Card 2: Sign Language To Text */}
+        <div 
+          className="option-card card-mint"
+          onClick={() => setActiveTab('scanner')}
+          role="button"
+          tabIndex={0}
+        >
+          <div className="card-icon-badge">
+            <SignToTextBadgeIcon size={34} />
+          </div>
+          <div className="card-content">
+            <h3 className="card-title-text">Sign Language To Text</h3>
+            <p className="card-desc-text">Use sign language and get text translation</p>
+          </div>
+          <div className="card-arrow">
+            <ArrowRightIcon size={20} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// =========================================================================
+// 4. Canvas 60fps Video Player Viewport
 // =========================================================================
 const VideoPlayerCanvas = () => {
   const canvasRef = useRef(null);
@@ -423,7 +552,7 @@ const VideoPlayerCanvas = () => {
 };
 
 // =========================================================================
-// 4. TAB 1: Voice to ISL Translation Studio (Core Screen)
+// 5. TAB 1: Voice / Text to ISL Translation Studio
 // =========================================================================
 const VoiceToISLScreen = () => {
   const [inputText, setInputText] = useState('');
@@ -437,6 +566,7 @@ const VoiceToISLScreen = () => {
   const fileInputRef = useRef(null);
 
   const {
+    setActiveTab,
     isLiveMode, setIsLiveMode,
     translateText, translateVoice,
     transcript, liveInterimText, setLiveInterimText,
@@ -554,13 +684,14 @@ const VoiceToISLScreen = () => {
 
   return (
     <div className="screen-container">
-      {/* Top Header */}
+      {/* Top Header with Back Button */}
       <div className="screen-top-bar">
         <div className="left-group">
-          <HandLogo size={32} />
+          <button className="icon-btn-ghost" onClick={() => setActiveTab('home')} title="Back to Home">
+            <BackArrowIcon size={20} />
+          </button>
           <div>
-            <h1 className="brand-title">VAANI</h1>
-            <div className="brand-subtitle">Voice to Indian Sign Language</div>
+            <h2 className="screen-page-title">Text To Sign Language</h2>
           </div>
         </div>
 
@@ -585,7 +716,7 @@ const VoiceToISLScreen = () => {
           className="record-type-pill" 
           onClick={() => setShowTextInput(!showTextInput)}
         >
-          <span>{showTextInput ? '🎤 Switch to Mic' : '⌨️ Type Text'}</span>
+          <span>{showTextInput ? '🎤 Switch to Voice Mic' : '⌨️ Type Sentence'}</span>
         </button>
       </div>
 
@@ -600,7 +731,7 @@ const VoiceToISLScreen = () => {
             {isLiveMode ? '🎙️ LIVE STREAMING CAPTIONS' : '🗣️ SPEECH RECOGNITION'}
           </div>
           <div className="live-hud-text">
-            {liveInterimText ? `"${liveInterimText}..."` : transcript ? `"${transcript}"` : 'Spoken words will appear here live...'}
+            {liveInterimText ? `"${liveInterimText}..."` : transcript ? `"${transcript}"` : 'Spoken words or typed sentence will appear here...'}
           </div>
         </div>
 
@@ -718,7 +849,7 @@ const VoiceToISLScreen = () => {
 };
 
 // =========================================================================
-// 5. TAB 2: Clip Studio (Browse & Replace 290 Sign Clips)
+// 6. TAB 2: Clip Studio (Browse & Replace 335 Sign Clips)
 // =========================================================================
 const ClipStudioScreen = () => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -728,12 +859,12 @@ const ClipStudioScreen = () => {
 
   const { allSigns, loadLexicon, setSequence, setCurrentIndex, setIsPlaying, setActiveTab } = useApp();
 
-  const ACTION_SIGNS = new Set(["SIT", "STAND", "RUN", "WALK", "PLAY", "COOK", "CLEAN", "DRIVE", "TALK", "LOOK", "EAT", "DRINK", "SLEEP", "WAKE", "WORK", "STUDY", "READ", "WRITE", "HELP", "GIVE", "TAKE", "MAKE", "DO", "BUY", "PAY", "SEND", "LEARN", "TEACH", "WATCH", "LISTEN"]);
-  const EMOTION_SIGNS = new Set(["HAPPY", "SAD", "ANGRY", "AFRAID", "EXCITED", "BORED", "PAIN", "HUNGRY", "THIRSTY", "TIRED", "SICK", "LOVE", "VERY"]);
+  const ACTION_SIGNS = new Set(["SIT", "STAND", "RUN", "WALK", "PLAY", "COOK", "CLEAN", "DRIVE", "TALK", "LOOK", "EAT", "DRINK", "SLEEP", "WAKE", "WORK", "STUDY", "READ", "WRITE", "HELP", "GIVE", "TAKE", "MAKE", "DO", "BUY", "PAY", "SEND", "LEARN", "TEACH", "WATCH", "LISTEN", "ARREST", "BUILD", "CHANGE", "COMMUNICATE", "COMPARE", "DECIDE", "DEPOSIT", "DISCUSS", "EXPLAIN", "IDENTIFY", "IMPROVE", "INTRODUCE", "KEEP", "REGISTER", "SHOW", "SMILE"]);
+  const EMOTION_SIGNS = new Set(["HAPPY", "SAD", "ANGRY", "AFRAID", "EXCITED", "BORED", "PAIN", "HUNGRY", "THIRSTY", "TIRED", "SICK", "LOVE", "VERY", "SMILE", "SORRY"]);
   const PLACE_SIGNS = new Set(["HOME", "HOUSE", "OFFICE", "HOSPITAL", "SCHOOL", "COLLEGE", "SHOP", "MARKET", "BANK", "AIRPORT", "STATION", "HOTEL", "RESTAURANT", "POLICE_STATION", "BATHROOM", "ROOM", "ROAD", "BUS", "TRAIN", "CAR", "CITY", "PLACE", "INDIA"]);
 
   const categories = [
-    { id: 'all', label: 'All Signs (290)' },
+    { id: 'all', label: `All Signs (${allSigns.length || 335})` },
     { id: 'actions', label: 'Actions' },
     { id: 'emotions', label: 'Emotions' },
     { id: 'places', label: 'Places' },
@@ -803,10 +934,12 @@ const ClipStudioScreen = () => {
   return (
     <div className="screen-container">
       <div className="screen-top-bar">
-        <div>
-          <h2 className="screen-page-title">📁 Clip Studio & Repository</h2>
-          <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-            Replace demo videos with your own recorded sign clips
+        <div className="left-group">
+          <button className="icon-btn-ghost" onClick={() => setActiveTab('home')} title="Back to Home">
+            <BackArrowIcon size={20} />
+          </button>
+          <div>
+            <h2 className="screen-page-title">📁 Clip Studio</h2>
           </div>
         </div>
       </div>
@@ -817,7 +950,7 @@ const ClipStudioScreen = () => {
           <input
             type="text"
             className="search-input-field"
-            placeholder="Search 290 signs or concepts..."
+            placeholder="Search 335 signs or concepts..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -895,80 +1028,566 @@ const ClipStudioScreen = () => {
 };
 
 // =========================================================================
-// 6. TAB 3: ISL to Voice / Text (Camera Gesture Scanner)
+// 7. TAB 3: ISL to Voice / Text (Live MediaPipe & WebSocket DTW Recognition)
 // =========================================================================
 const ISLToVoiceScreen = () => {
+  const { setActiveTab } = useApp();
   const videoRef = useRef(null);
-  const [isCameraActive, setIsCameraActive] = useState(false);
-  const [recognizedText, setRecognizedText] = useState('HELLO MY FRIEND HOW ARE YOU');
-  const [copied, setCopied] = useState(false);
+  const canvasRef = useRef(null);
+  const wsRef = useRef(null);
+  const cameraRef = useRef(null);
 
-  useEffect(() => {
-    let stream = null;
-    const startCamera = async () => {
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-          setIsCameraActive(true);
+  const [isCameraActive, setIsCameraActive] = useState(false);
+  const [liveStatus, setLiveStatus] = useState('Standby');
+  const [liveConfidence, setLiveConfidence] = useState(0);
+  const [liveSignName, setLiveSignName] = useState('');
+  const [sentenceTokens, setSentenceTokens] = useState([]);
+  const [spokenSentence, setSpokenSentence] = useState('Position hands to begin signing...');
+  const [selectedVoice, setSelectedVoice] = useState('en-IN-NeerjaNeural');
+  const [fps, setFps] = useState(0);
+  const [energy, setEnergy] = useState(0);
+  const [copied, setCopied] = useState(false);
+  const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+
+  // Hand skeleton pairs
+  const HAND_CONNECTIONS = [
+    [0, 1], [1, 2], [2, 3], [3, 4],
+    [0, 5], [5, 6], [6, 7], [7, 8],
+    [5, 9], [9, 10], [10, 11], [11, 12],
+    [9, 13], [13, 14], [14, 15], [15, 16],
+    [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]
+  ];
+
+  const POSE_CONNECTIONS = [
+    [11, 12], [11, 13], [13, 15], [12, 14], [14, 16]
+  ];
+
+  // Draw glowing skeleton overlay
+  const drawLandmarks = (ctx, width, height, hands, pose) => {
+    ctx.clearRect(0, 0, width, height);
+
+    // 1. Draw Upper Body Pose (Cyan glow)
+    if (pose && pose.length > 0) {
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+      for (const [i, j] of POSE_CONNECTIONS) {
+        if (pose[i] && pose[j]) {
+          ctx.beginPath();
+          ctx.moveTo(pose[i].x * width, pose[i].y * height);
+          ctx.lineTo(pose[j].x * width, pose[j].y * height);
+          ctx.stroke();
         }
+      }
+      for (const idx of [11, 12, 13, 14, 15, 16]) {
+        if (pose[idx]) {
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath();
+          ctx.arc(pose[idx].x * width, pose[idx].y * height, 5, 0, 2 * Math.PI);
+          ctx.fill();
+        }
+      }
+    }
+
+    // 2. Draw Hand Skeletons (Emerald Green glow)
+    if (hands && hands.length > 0) {
+      for (const handItem of hands) {
+        const pts = handItem.landmarks || handItem;
+        if (!pts || !pts.length) continue;
+
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.9)';
+        for (const [i, j] of HAND_CONNECTIONS) {
+          if (pts[i] && pts[j]) {
+            ctx.beginPath();
+            ctx.moveTo(pts[i].x * width, pts[i].y * height);
+            ctx.lineTo(pts[j].x * width, pts[j].y * height);
+            ctx.stroke();
+          }
+        }
+        for (let i = 0; i < pts.length; i++) {
+          const pt = pts[i];
+          ctx.fillStyle = (i === 4 || i === 8 || i === 12 || i === 16 || i === 20) ? '#f59e0b' : '#10b981';
+          ctx.beginPath();
+          ctx.arc(pt.x * width, pt.y * height, (i === 4 || i === 8 || i === 12 || i === 16 || i === 20) ? 4.5 : 3.5, 0, 2 * Math.PI);
+          ctx.fill();
+        }
+      }
+    }
+  };
+
+  // Initialize WebSocket, Camera, and MediaPipe
+  useEffect(() => {
+    let ws = null;
+    let handsDetector = null;
+    let poseDetector = null;
+    let cameraInstance = null;
+    let isSubscribed = true;
+
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsUrl = `${protocol}//${window.location.host}/ws/recognize`;
+
+    try {
+      ws = new WebSocket(wsUrl);
+      wsRef.current = ws;
+
+      ws.onopen = () => {
+        setLiveStatus('Tracking Active');
+      };
+
+      ws.onmessage = (event) => {
+        if (!isSubscribed) return;
+        try {
+          const msg = JSON.parse(event.data);
+
+          if (msg.type === 'telemetry') {
+            setFps(msg.fps || 0);
+            setEnergy(msg.motion_energy || 0);
+            if (msg.status) setLiveStatus(msg.status);
+
+            if (msg.accepted_sign) {
+              setLiveSignName(msg.spoken_phrase || msg.accepted_sign);
+              const rawConf = msg.confidence_score !== undefined ? msg.confidence_score : 0.95;
+              const confPct = Math.round(rawConf <= 1.0 ? rawConf * 100 : rawConf);
+              setLiveConfidence(confPct);
+
+              if (msg.new_token_added) {
+                playNeuralTTS(msg.spoken_phrase || msg.accepted_sign);
+              }
+            } else if (msg.top_candidates && msg.top_candidates.length > 0) {
+              const top = msg.top_candidates[0];
+              if (top.status !== 'UNKNOWN') {
+                setLiveSignName(top.spoken_phrase || top.display_name || top.sign_id);
+                const rawC = top.similarity !== undefined ? top.similarity : (top.confidence !== undefined ? top.confidence : 0.5);
+                const confPct = Math.round(rawC <= 1.0 ? rawC * 100 : rawC);
+                setLiveConfidence(confPct);
+              }
+            }
+
+            if (msg.tokens) setSentenceTokens(msg.tokens);
+            if (msg.spoken_sentence) setSpokenSentence(msg.spoken_sentence);
+          }
+
+          if (msg.type === 'reset_ack') {
+            setSentenceTokens([]);
+            setSpokenSentence('');
+            setLiveSignName('');
+            setLiveConfidence(0);
+          }
+        } catch (err) {
+          console.warn('WS Message Error:', err);
+        }
+      };
+
+      ws.onerror = (e) => {
+        console.warn('WS error:', e);
+        setLiveStatus('WS Offline');
+      };
+    } catch (err) {
+      console.warn('WS Init Error:', err);
+    }
+
+    // Start Camera & MediaPipe
+    const initCameraAndTracking = async () => {
+      // Wait for MediaPipe globals
+      let attempts = 0;
+      while ((typeof window.Hands === 'undefined' || typeof window.Pose === 'undefined') && attempts < 25) {
+        await new Promise(r => setTimeout(r, 100));
+        attempts++;
+      }
+
+      if (typeof window.Hands !== 'undefined') {
+        handsDetector = new window.Hands({
+          locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+        });
+        handsDetector.setOptions({
+          maxNumHands: 2,
+          modelComplexity: 1,
+          minDetectionConfidence: 0.5,
+          minTrackingConfidence: 0.5
+        });
+      }
+
+      if (typeof window.Pose !== 'undefined') {
+        poseDetector = new window.Pose({
+          locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`
+        });
+        poseDetector.setOptions({
+          modelComplexity: 1,
+          smoothLandmarks: true,
+          minDetectionConfidence: 0.5,
+          minTrackingConfidence: 0.5
+        });
+      }
+
+      let lastHands = [];
+      let lastPose = [];
+
+      if (handsDetector) {
+        handsDetector.onResults((results) => {
+          lastHands = [];
+          if (results.multiHandLandmarks) {
+            const landmarksList = results.multiHandLandmarks;
+            const handednessList = results.multiHandedness || [];
+            for (let i = 0; i < landmarksList.length; i++) {
+              const lms = landmarksList[i];
+              const label = (handednessList[i] && handednessList[i].label) ? handednessList[i].label : (i === 0 ? 'Right' : 'Left');
+              lastHands.push({
+                label: label,
+                landmarks: lms.map(p => ({ x: p.x, y: p.y, z: p.z || 0.0 }))
+              });
+            }
+          }
+        });
+      }
+
+      if (poseDetector) {
+        poseDetector.onResults((results) => {
+          lastPose = [];
+          if (results.poseLandmarks) {
+            lastPose = results.poseLandmarks.map(p => ({ x: p.x, y: p.y, z: p.z || 0.0, visibility: p.visibility || 0.99 }));
+          }
+        });
+      }
+
+      const video = videoRef.current;
+      const canvas = canvasRef.current;
+      if (!video) return;
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }
+        });
+        video.srcObject = stream;
+        await video.play();
+        setIsCameraActive(true);
+
+        let isProcessing = false;
+        let animFrameId = null;
+
+        const processLoop = async () => {
+          if (!isSubscribed) return;
+          if (video && video.readyState >= 2 && !isProcessing) {
+            isProcessing = true;
+            try {
+              if (handsDetector) await handsDetector.send({ image: video });
+              if (poseDetector) await poseDetector.send({ image: video });
+
+              // Draw on canvas overlay
+              if (canvas) {
+                const vw = video.videoWidth || 640;
+                const vh = video.videoHeight || 480;
+                if (canvas.width !== vw || canvas.height !== vh) {
+                  canvas.width = vw;
+                  canvas.height = vh;
+                }
+                const ctx = canvas.getContext('2d');
+                drawLandmarks(ctx, canvas.width, canvas.height, lastHands, lastPose);
+              }
+
+              // Send over WebSocket to Python DTW Matcher
+              if (ws && ws.readyState === WebSocket.OPEN && ws.bufferedAmount === 0) {
+                ws.send(JSON.stringify({
+                  type: 'frame',
+                  data: { hands: lastHands, pose: lastPose }
+                }));
+              }
+            } catch (err) {
+              console.warn('Frame processing warning:', err);
+            } finally {
+              isProcessing = false;
+            }
+          }
+
+          if (isSubscribed) {
+            animFrameId = requestAnimationFrame(processLoop);
+          }
+        };
+
+        animFrameId = requestAnimationFrame(processLoop);
       } catch (err) {
+        console.warn('Camera stream notice:', err);
         setIsCameraActive(false);
       }
     };
-    startCamera();
+
+    initCameraAndTracking();
+
     return () => {
-      if (stream) stream.getTracks().forEach(t => t.stop());
+      isSubscribed = false;
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      if (ws) ws.close();
+      if (videoRef.current && videoRef.current.srcObject) {
+        videoRef.current.srcObject.getTracks().forEach(t => t.stop());
+      }
     };
   }, []);
 
+  // Neural TTS speech synthesizer
+  const playNeuralTTS = async (textToSpeak) => {
+    const text = (textToSpeak || spokenSentence).trim();
+    if (!text || text.toUpperCase() === 'UNKNOWN') return;
+
+    setIsPlayingAudio(true);
+    try {
+      const res = await fetch('/api/isl-vision/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text: text,
+          voice: selectedVoice,
+          rate: '+0%',
+          pitch: '+0Hz'
+        })
+      });
+
+      if (res.ok) {
+        const blob = await res.blob();
+        const audioUrl = URL.createObjectURL(blob);
+        const audio = new Audio(audioUrl);
+        audio.onended = () => setIsPlayingAudio(false);
+        audio.onerror = () => fallbackBrowserTTS(text);
+        audio.play().catch(() => fallbackBrowserTTS(text));
+      } else {
+        fallbackBrowserTTS(text);
+      }
+    } catch (err) {
+      fallbackBrowserTTS(text);
+    }
+  };
+
+  const fallbackBrowserTTS = (text) => {
+    try {
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = 1.0;
+      u.onend = () => setIsPlayingAudio(false);
+      window.speechSynthesis.speak(u);
+    } catch (e) {
+      setIsPlayingAudio(false);
+    }
+  };
+
+  const handleAction = async (actionType) => {
+    try {
+      const res = await fetch('/api/isl-vision/sentence/action', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: actionType })
+      });
+      const data = await res.json();
+      if (data.tokens) setSentenceTokens(data.tokens);
+      if (data.spoken_sentence) setSpokenSentence(data.spoken_sentence);
+    } catch (e) {
+      if (actionType === 'clear') {
+        setSentenceTokens([]);
+        setSpokenSentence('');
+      }
+    }
+  };
+
   const handleCopy = () => {
-    navigator.clipboard.writeText(recognizedText);
+    navigator.clipboard.writeText(spokenSentence);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
   return (
     <div className="screen-container">
+      {/* Top Header */}
       <div className="screen-top-bar">
-        <div>
-          <h2 className="screen-page-title">🤟 ISL to Voice & Text</h2>
-          <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Camera vision gesture recognition</div>
+        <div className="left-group">
+          <button className="icon-btn-ghost" onClick={() => setActiveTab('home')} title="Back to Home">
+            <BackArrowIcon size={20} />
+          </button>
+          <div>
+            <h2 className="screen-page-title">Sign Language To Text</h2>
+          </div>
+        </div>
+
+        <div className="header-actions-group">
+          <button className="header-action-btn" onClick={() => handleAction('clear')} title="Clear Sentence">
+            🗑️ Clear
+          </button>
         </div>
       </div>
 
-      <div style={{ width: '100%', aspectRatio: '1/1', background: '#181a26', borderRadius: '24px', position: 'relative', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem' }}>
-        {isCameraActive ? (
-          <video ref={videoRef} autoPlay playsInline muted style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-        ) : (
-          <div style={{ textAlign: 'center', color: '#8e92a4', padding: '1rem' }}>
-            <div style={{ fontSize: '2.5rem', marginBottom: '0.4rem' }}>📷</div>
-            <p style={{ fontSize: '0.86rem', fontWeight: '700' }}>Camera Active</p>
-            <p style={{ fontSize: '0.74rem', color: '#6366f1', marginTop: '0.2rem' }}>Sign Tracking Engine Running</p>
+      {/* Camera Viewport with Real-Time Glowing Skeletal Overlay */}
+      <div style={{
+        width: '100%',
+        aspectRatio: '1/1',
+        background: '#141622',
+        borderRadius: '24px',
+        position: 'relative',
+        overflow: 'hidden',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginBottom: '0.85rem',
+        boxShadow: '0 10px 30px rgba(0,0,0,0.2)'
+      }}>
+        <video
+          ref={videoRef}
+          autoPlay
+          playsInline
+          muted
+          style={{ width: '100%', height: '100%', objectFit: 'cover', transform: 'scaleX(-1)' }}
+        />
+
+        <canvas
+          ref={canvasRef}
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            pointerEvents: 'none',
+            transform: 'scaleX(-1)'
+          }}
+        />
+
+        {/* Live Diagnostics HUD Overlays */}
+        <div style={{
+          position: 'absolute',
+          top: '12px',
+          left: '12px',
+          background: 'rgba(16, 185, 129, 0.9)',
+          backdropFilter: 'blur(8px)',
+          color: '#ffffff',
+          fontSize: '0.72rem',
+          fontWeight: '800',
+          padding: '0.25rem 0.65rem',
+          borderRadius: '9999px',
+          boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '5px'
+        }}>
+          <span>● {liveStatus}</span>
+          {fps > 0 && <span style={{ opacity: 0.8 }}>({fps} FPS)</span>}
+        </div>
+
+        {/* Live Recognized Sign Badge */}
+        {liveSignName && (
+          <div style={{
+            position: 'absolute',
+            bottom: '12px',
+            left: '12px',
+            right: '12px',
+            background: 'rgba(15, 23, 42, 0.88)',
+            backdropFilter: 'blur(12px)',
+            borderRadius: '14px',
+            padding: '0.5rem 0.85rem',
+            border: '1px solid rgba(255, 255, 255, 0.12)',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center'
+          }}>
+            <div>
+              <div style={{ color: '#ffffff', fontSize: '0.92rem', fontWeight: '800', letterSpacing: '0.5px' }}>
+                {liveSignName}
+              </div>
+              <div style={{ color: '#34d399', fontSize: '0.7rem', fontWeight: '700' }}>
+                MATCH CONFIDENCE: {liveConfidence}%
+              </div>
+            </div>
+            <div style={{
+              width: '32px', height: '32px', borderRadius: '50%',
+              background: liveConfidence >= 80 ? '#10b981' : '#f59e0b',
+              color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center',
+              fontWeight: '800', fontSize: '0.75rem'
+            }}>
+              ✓
+            </div>
           </div>
         )}
-        <div style={{ position: 'absolute', top: '15%', left: '15%', right: '15%', bottom: '15%', border: '2px dashed rgba(16, 185, 129, 0.7)', borderRadius: '18px', pointerEvents: 'none', boxShadow: '0 0 0 9999px rgba(0, 0, 0, 0.3)' }} />
-        <div style={{ position: 'absolute', top: '12px', left: '12px', background: 'rgba(16, 185, 129, 0.9)', color: '#ffffff', fontSize: '0.72rem', fontWeight: '700', padding: '0.25rem 0.65rem', borderRadius: '9999px' }}>
-          ● Live Gesture Tracking
-        </div>
       </div>
 
+      {/* Voice & Language Selector Bar */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.65rem' }}>
+        <div style={{ fontSize: '0.74rem', fontWeight: '800', color: 'var(--text-muted)' }}>
+          NEURAL SPEECH VOICE
+        </div>
+        <select
+          value={selectedVoice}
+          onChange={(e) => setSelectedVoice(e.target.value)}
+          style={{
+            background: '#ffffff',
+            border: '1.5px solid #e2e5f0',
+            borderRadius: '8px',
+            padding: '0.25rem 0.5rem',
+            fontSize: '0.74rem',
+            fontWeight: '700',
+            color: 'var(--primary-purple)',
+            outline: 'none',
+            cursor: 'pointer'
+          }}
+        >
+          <option value="en-IN-NeerjaNeural">🇮🇳 Indian English (Neerja)</option>
+          <option value="hi-IN-SwaraNeural">🇮🇳 Hindi Voice (Swara)</option>
+          <option value="en-IN-PrabhatNeural">🇮🇳 Indian Male (Prabhat)</option>
+        </select>
+      </div>
+
+      {/* Output Bottom Sheet Card */}
       <div className="input-bottom-sheet">
-        <div style={{ fontSize: '0.78rem', fontWeight: '800', color: 'var(--text-muted)' }}>
-          TRANSLATED TEXT OUTPUT
+        {/* Token Sequence Chips */}
+        {sentenceTokens && sentenceTokens.length > 0 && (
+          <div>
+            <div style={{ fontSize: '0.7rem', fontWeight: '800', color: 'var(--text-muted)', marginBottom: '0.25rem' }}>
+              RECOGNIZED SIGN TOKENS
+            </div>
+            <div className="sequence-chips-scroll">
+              {sentenceTokens.map((t, idx) => (
+                <span key={idx} className="sign-pill-chip active">
+                  {t.display_name || t.sign_id}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div style={{
+          background: '#f8f9fe',
+          border: '1.5px solid #e2e5f0',
+          borderRadius: '14px',
+          padding: '0.85rem',
+          minHeight: '75px',
+          fontSize: '0.98rem',
+          fontWeight: '700',
+          color: 'var(--text-heading)',
+          lineHeight: '1.4',
+          display: 'flex',
+          alignItems: 'center'
+        }}>
+          {spokenSentence || 'Perform sign gestures to build sentence...'}
         </div>
-        <div style={{ background: '#f8f9fe', border: '1px solid #e2e5f0', borderRadius: '12px', padding: '0.85rem', minHeight: '75px', fontSize: '0.95rem', fontWeight: '700', color: 'var(--text-heading)', lineHeight: '1.4' }}>
-          {recognizedText}
-        </div>
+
         <div style={{ display: 'flex', gap: '0.5rem' }}>
-          <button className="btn-primary-play" style={{ flex: 1 }} onClick={handleCopy}>
-            {copied ? '✓ Copied!' : '📋 Copy Text'}
+          <button
+            className="btn-primary-play"
+            style={{ flex: 2 }}
+            onClick={() => playNeuralTTS(spokenSentence)}
+            disabled={isPlayingAudio || !spokenSentence}
+          >
+            <span>{isPlayingAudio ? '🔊 Speaking...' : '🔊 Speak (Neural Voice)'}</span>
           </button>
-          <button style={{ padding: '0.85rem', background: '#f1f3fa', border: 'none', borderRadius: '12px', fontWeight: '700', cursor: 'pointer' }} onClick={() => {
-            const u = new SpeechSynthesisUtterance(recognizedText);
-            window.speechSynthesis.speak(u);
-          }} title="Read aloud">
-            🔊 Speak
+
+          <button
+            style={{
+              flex: 1,
+              padding: '0.85rem',
+              background: '#f1f3fa',
+              border: '1px solid #dcdff0',
+              borderRadius: '12px',
+              fontWeight: '700',
+              fontSize: '0.82rem',
+              color: 'var(--text-heading)',
+              cursor: 'pointer'
+            }}
+            onClick={handleCopy}
+          >
+            {copied ? '✓ Copied' : '📋 Copy'}
           </button>
         </div>
       </div>
@@ -977,10 +1596,11 @@ const ISLToVoiceScreen = () => {
 };
 
 // =========================================================================
-// 7. TAB 4: Settings Screen
+// 8. TAB 4: Settings Screen
 // =========================================================================
 const SettingsScreen = () => {
   const {
+    setActiveTab,
     useGemini, setUseGemini,
     videoSpeed, setVideoSpeed,
     letterSpeed, setLetterSpeed,
@@ -994,9 +1614,13 @@ const SettingsScreen = () => {
   return (
     <div className="screen-container">
       <div className="screen-top-bar">
-        <div>
-          <h2 className="screen-page-title">⚙️ App Settings</h2>
-          <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Manage AI models and playback controls</div>
+        <div className="left-group">
+          <button className="icon-btn-ghost" onClick={() => setActiveTab('home')} title="Back to Home">
+            <BackArrowIcon size={20} />
+          </button>
+          <div>
+            <h2 className="screen-page-title">⚙️ App Settings</h2>
+          </div>
         </div>
       </div>
 
@@ -1095,15 +1719,15 @@ const SettingsScreen = () => {
 };
 
 // =========================================================================
-// 8. Persistent Bottom Navigation Bar
+// 9. Persistent Bottom Navigation Bar (Home, Voice to ISL, Clip Studio, Settings)
 // =========================================================================
 const BottomNavBar = () => {
   const { activeTab, setActiveTab } = useApp();
 
   const tabs = [
-    { id: 'voice', label: 'Voice to ISL', icon: '🎙️' },
-    { id: 'clips', label: 'Clip Studio', icon: '📁' },
-    { id: 'scanner', label: 'ISL to Voice', icon: '🤟' },
+    { id: 'home', label: 'Home', icon: '🏠' },
+    { id: 'voice', label: 'Translate', icon: '🎙️' },
+    { id: 'clips', label: 'Clips', icon: '📁' },
     { id: 'settings', label: 'Settings', icon: '⚙️' }
   ];
 
@@ -1124,13 +1748,14 @@ const BottomNavBar = () => {
 };
 
 // =========================================================================
-// 9. Root App Component
+// 10. Root App Router Component
 // =========================================================================
 const MainRouter = () => {
   const { activeTab } = useApp();
 
   return (
     <div className="mobile-app-wrapper">
+      {activeTab === 'home' && <HomeScreen />}
       {activeTab === 'voice' && <VoiceToISLScreen />}
       {activeTab === 'clips' && <ClipStudioScreen />}
       {activeTab === 'scanner' && <ISLToVoiceScreen />}

@@ -1,0 +1,33 @@
+{
+  "version": "0.1.0",
+  "signs": [
+    {
+      "sign_id": "SIGN_00001",
+      "type": "concept",
+      "label": "REPLACE_WITH_APPROVED_LABEL",
+      "english_concepts": [
+        "replace"
+      ],
+      "approved_contexts": [
+        "replace"
+      ],
+      "asset_versions": [
+        {
+          "asset_id": "ASSET_00001",
+          "path": "clips/SIGN_00001_v1.mp4",
+          "status": "pending_review"
+        }
+      ],
+      "review": {
+        "status": "pending",
+        "reviewer_id": null,
+        "reviewed_at": null
+      },
+      "consent": {
+        "status": "pending",
+        "recording_use": false,
+        "training_use": false
+      }
+    }
+  ]
+}

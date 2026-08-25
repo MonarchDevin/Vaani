@@ -1,0 +1,2 @@
+sign_id,asset_id,type,label,english_concepts,performer_internal_id,recorded_at,filename,checksum,technical_status,linguistic_review_status,consent_status,approved
+SIGN_00001,ASSET_00001,concept,REPLACE,"replace",PERFORMER_001,2026-08-17,SIGN_00001_v1.mp4,REPLACE,REPLACE,pending,pending,false

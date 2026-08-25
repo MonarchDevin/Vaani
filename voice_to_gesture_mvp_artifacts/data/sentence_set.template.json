@@ -1,0 +1,20 @@
+{
+  "version": "0.1.0",
+  "sentences": [
+    {
+      "sentence_id": "SENT_0001",
+      "text": "REPLACE_WITH_ENGLISH_SENTENCE",
+      "category": "greeting",
+      "supported": true,
+      "expected_intent": "REPLACE",
+      "expected_concepts": [
+        "REPLACE"
+      ],
+      "expected_sign_sequence": [
+        "SIGN_00001"
+      ],
+      "acceptable_variants": [],
+      "expert_review": "pending"
+    }
+  ]
+}

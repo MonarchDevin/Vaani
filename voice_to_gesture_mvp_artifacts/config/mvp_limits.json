@@ -1,0 +1,17 @@
+{
+  "language": "en",
+  "core_sign_count_target": 190,
+  "phrase_asset_count_target": 30,
+  "minimum_recorded_clip_count": 190,
+  "optional_variant_clip_target_min": 20,
+  "optional_variant_clip_target_max": 30,
+  "evaluation_sentence_count": 100,
+  "golden_test_count": 50,
+  "supported_intent_family_target": 25,
+  "max_sentence_duration_seconds": 30,
+  "max_sequence_signs": 24,
+  "llm_can_invent_sign_ids": false,
+  "llm_can_select_file_paths": false,
+  "allow_unapproved_assets": false,
+  "training_required": false
+}

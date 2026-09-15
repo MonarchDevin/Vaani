@@ -164,6 +164,7 @@ async def delete_sign(sign_id: str):
 
 
 @app.get("/api/voices")
+@app.get("/voices")
 async def get_voices():
     """Returns available TTS neural voices."""
     return {
@@ -173,6 +174,7 @@ async def get_voices():
 
 
 @app.post("/api/tts")
+@app.post("/tts")
 async def synthesize_speech(payload: TTSPayload):
     """Synthesizes text into high-fidelity neural audio."""
     if not payload.text or payload.text.strip().upper() == "UNKNOWN":
